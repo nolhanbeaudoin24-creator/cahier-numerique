@@ -1,0 +1,1386 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cahier numérique</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script async src="https://docs.opencv.org/4.x/opencv.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+:root {
+  --navy:#142D4E;
+  --blue:#3979B9;
+  --red:#D94343;
+  --bg:#F2F5F9;
+}
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:var(--bg);
+  color:#18283b;
+}
+
+header {
+  background:var(--navy);
+  color:white;
+  padding:20px;
+}
+header h1 { margin:0 0 6px; font-size:24px; }
+header p { margin:0; opacity:.85; }
+
+main {
+  max-width:1100px;
+  margin:auto;
+  padding:18px;
+}
+
+.panel {
+  background:white;
+  padding:18px;
+  border-radius:12px;
+  margin-bottom:16px;
+  box-shadow:0 2px 8px #0000000c;
+}
+
+button, .file-label {
+  border:0;
+  border-radius:8px;
+  padding:12px 16px;
+  background:var(--blue);
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+}
+button:disabled { opacity:.4; cursor:not-allowed; }
+
+.file-label {
+  display:inline-block;
+  background:var(--navy);
+}
+input[type=file] { display:none; }
+
+.navigation {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+}
+
+#pageNumber {
+  font-weight:bold;
+  color:var(--navy);
+}
+
+#pageCanvas {
+  display:block;
+  max-width:100%;
+  height:auto;
+  margin:15px auto;
+  border:1px solid #ddd;
+  background:white;
+}
+
+textarea {
+  width:100%;
+  min-height:150px;
+  resize:vertical;
+  border:1px solid #cbd5e1;
+  border-radius:9px;
+  padding:14px;
+  font:16px Arial,sans-serif;
+  line-height:1.5;
+}
+textarea:focus { outline:2px solid var(--blue); }
+
+.progress {
+  height:10px;
+  background:#e5eaf0;
+  border-radius:10px;
+  overflow:hidden;
+  margin-top:10px;
+}
+#progressBar {
+  height:100%;
+  width:0%;
+  background:var(--blue);
+}
+
+.status {
+  color:#52708e;
+  font-size:13px;
+  line-height:1.5;
+}
+
+.actions {
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+}
+
+.red { background:var(--red); }
+.secondary { background:#64748b; }
+
+@media(max-width:600px) {
+  main { padding:10px; }
+  .navigation button { flex:1; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>Cahier numérique</h1>
+  <p>Mes exercices – Scanner intelligent</p>
+</header>
+
+<main>
+
+  <section class="panel">
+    <h2>Mon document</h2>
+    <p>Importe ton PDF pour commencer.</p>
+
+    <label class="file-label" for="pdfFile">
+      Importer mon PDF
+    </label>
+    <input type="file" id="pdfFile" accept="application/pdf">
+
+    <p id="fileName">Aucun document importé.</p>
+    <p class="status" id="status">
+      Chargement des outils...
+    </p>
+  </section>
+
+  <section class="panel">
+    <div class="navigation">
+      <button id="previous" disabled>← Précédent</button>
+      <span id="pageNumber">Page 0 / 0</span>
+      <button id="next" disabled>Suivant →</button>
+    </div>
+
+    <canvas id="pageCanvas"></canvas>
+
+    <p class="status" id="cropStatus">
+      Le scanner intelligent est en attente.
+    </p>
+
+    <div class="progress">
+      <div id="progressBar"></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Ma réponse</h2>
+    <p>Écris ta réponse directement au clavier.</p>
+
+    <textarea id="answer"
+      placeholder="Écris ta réponse ici..."
+      disabled></textarea>
+
+    <p class="status" id="saveStatus">
+      Importe un document pour commencer.
+    </p>
+  </section>
+
+  <section class="panel">
+    <h2>Mon travail</h2>
+    <p id="completed">0 page avec une réponse</p>
+
+    <div class="actions">
+      <button id="exportPdf" disabled class="red">
+        Exporter le PDF recadré
+      </button>
+
+      <button id="exportAnswers" disabled>
+        Exporter mes réponses
+      </button>
+    </div>
+  </section>
+
+</main>
+
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc =
+"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+const pdfInput = document.getElementById("pdfFile");
+const canvas = document.getElementById("pageCanvas");
+const ctx = canvas.getContext("2d");
+const answer = document.getElementById("answer");
+
+const previous = document.getElementById("previous");
+const next = document.getElementById("next");
+
+let pdf = null;
+let currentPage = 1;
+let answers = {};
+let fileKey = "";
+let cvReady = false;
+let busy = false;
+
+const status = document.getElementById("status");
+const cropStatus = document.getElementById("cropStatus");
+
+function waitForOpenCV() {
+  return new Promise(resolve => {
+    if (window.cv && cv.Mat) {
+      cvReady = true;
+      resolve(true);
+      return;
+    }
+
+    let attempts = 0;
+
+    const timer = setInterval(() => {
+      attempts++;
+
+      if (window.cv && cv.Mat) {
+        clearInterval(timer);
+
+        if (typeof cv.onRuntimeInitialized === "function") {
+          // Le moteur est déjà initialisé.
+        }
+
+        cvReady = true;
+        status.textContent = "Scanner intelligent prêt.";
+        resolve(true);
+      }
+
+      if (attempts > 120) {
+        clearInterval(timer);
+        status.textContent =
+          "Le scanner n'a pas pu démarrer. Vérifie ta connexion.";
+        resolve(false);
+      }
+    }, 500);
+
+    if (window.cv) {
+      cv.onRuntimeInitialized = () => {
+        clearInterval(timer);
+        cvReady = true;
+        status.textContent = "Scanner intelligent prêt.";
+        resolve(true);
+      };
+    }
+  });
+}
+
+function storageKey(page) {
+  return "cahier_" + fileKey + "_page_" + page;
+}
+
+function updateProgress() {
+  if (!pdf) return;
+
+  const count = Object.values(answers)
+    .filter(value => value.trim().length > 0).length;
+
+  document.getElementById("completed").textContent =
+    count + " page(s) avec une réponse";
+
+  document.getElementById("progressBar").style.width =
+    (count / pdf.numPages * 100) + "%";
+}
+
+function distance(a, b) {
+  return Math.hypot(a.x - b.x, a.y - b.y);
+}
+
+function orderPoints(points) {
+  const sums = points.map(p => p.x + p.y);
+  const diffs = points.map(p => p.y - p.x);
+
+  return [
+    points[sums.indexOf(Math.min(...sums))],
+    points[diffs.indexOf(Math.min(...diffs))],
+    points[sums.indexOf(Math.max(...sums))],
+    points[diffs.indexOf(Math.max(...diffs))]
+  ];
+}
+
+function detectAndCrop(sourceCanvas) {
+  if (!cvReady) return sourceCanvas;
+
+  let src, gray, blurred, edges, contours, hierarchy;
+
+  try {
+    src = cv.imread(sourceCanvas);
+    gray = new cv.Mat();
+    blurred = new cv.Mat();
+    edges = new cv.Mat();
+    contours = new cv.MatVector();
+    hierarchy = new cv.Mat();
+
+    cv.cvtColor(src, gray, cv.COLOR_RGBA2GRAY);
+    cv.GaussianBlur(
+      gray, blurred, new cv.Size(5, 5), 0
+    );
+    cv.Canny(blurred, edges, 50, 150);
+
+    const kernel = cv.Mat.ones(5, 5, cv.CV_8U);
+    cv.dilate(edges, edges, kernel);
+    kernel.delete();
+
+    cv.findContours(
+      edges,
+      contours,
+      hierarchy,
+      cv.RETR_EXTERNAL,
+      cv.CHAIN_APPROX_SIMPLE
+    );
+
+    let best = null;
+    let bestArea = 0;
+
+    const imageArea = src.cols * src.rows;
+
+    for (let i = 0; i < contours.size(); i++) {
+      const contour = contours.get(i);
+      const perimeter = cv.arcLength(contour, true);
+      const approx = new cv.Mat();
+
+      cv.approxPolyDP(
+        contour,
+        approx,
+        0.02 * perimeter,
+        true
+      );
+
+      const area = Math.abs(cv.contourArea(contour));
+
+      if (
+        approx.rows === 4 &&
+        area > imageArea * 0.18 &&
+        area > bestArea &&
+        cv.isContourConvex(approx)
+      ) {
+        bestArea = area;
+
+        const points = [];
+        for (let j = 0; j < 4; j++) {
+          points.push({
+            x: approx.intAt(j, 0),
+            y: approx.intAt(j, 1)
+          });
+        }
+
+        best = orderPoints(points);
+      }
+
+      approx.delete();
+      contour.delete();
+    }
+
+    if (!best) {
+      cropStatus.textContent =
+        "Aucune feuille détectée : image originale conservée.";
+      return sourceCanvas;
+    }
+
+    const [tl, tr, br, bl] = best;
+
+    const width = Math.max(
+      distance(tl, tr),
+      distance(bl, br)
+    );
+
+    const height = Math.max(
+      distance(tl, bl),
+      distance(tr, br)
+    );
+
+    if (width < 100 || height < 100) {
+      cropStatus.textContent =
+        "Détection insuffisante : image originale conservée.";
+      return sourceCanvas;
+    }
+
+    const srcPoints = cv.matFromArray(
+      4, 1, cv.CV_32FC2,
+      [
+        tl.x, tl.y,
+        tr.x, tr.y,
+        br.x, br.y,
+        bl.x, bl.y
+      ]
+    );
+
+    const dstPoints = cv.matFromArray(
+      4, 1, cv.CV_32FC2,
+      [
+        0, 0,
+        width, 0,
+        width, height,
+        0, height
+      ]
+    );
+
+    const transform = cv.getPerspectiveTransform(
+      srcPoints, dstPoints
+    );
+
+    const output = new cv.Mat();
+
+    cv.warpPerspective(
+      src,
+      output,
+      transform,
+      new cv.Size(
+        Math.round(width),
+        Math.round(height)
+      ),
+      cv.INTER_CUBIC,
+      cv.BORDER_REPLICATE
+    );
+
+    const result = document.createElement("canvas");
+    cv.imshow(result, output);
+
+    srcPoints.delete();
+    dstPoints.delete();
+    transform.delete();
+    output.delete();
+
+    cropStatus.textContent =
+      "Feuille détectée : recadrage automatique effectué.";
+
+    return result;
+
+  } catch (error) {
+    console.error("Erreur du scanner :", error);
+    cropStatus.textContent =
+      "Erreur de recadrage : image originale conservée.";
+    return sourceCanvas;
+
+  } finally {
+    if (src) src.delete();
+    if (gray) gray.delete();
+    if (blurred) blurred.delete();
+    if (edges) edges.delete();
+    if (contours) contours.delete();
+    if (hierarchy) hierarchy.delete();
+  }
+}
+
+async function renderCleanPage(pageNumber) {
+  const page = await pdf.getPage(pageNumber);
+
+  const viewport = page.getViewport({ scale: 1.6 });
+
+  const original = document.createElement("canvas");
+  original.width = viewport.width;
+  original.height = viewport.height;
+
+  await page.render({
+    canvasContext: original.getContext("2d"),
+    viewport: viewport
+  }).promise;
+
+  return detectAndCrop(original);
+}
+
+async function showPage(number) {
+  if (!pdf || busy) return;
+  if (number < 1 || number > pdf.numPages) return;
+
+  busy = true;
+  currentPage = number;
+
+  previous.disabled = true;
+  next.disabled = true;
+
+  cropStatus.textContent =
+    "Analyse et recadrage de la page...";
+
+  try {
+    const cleaned = await renderCleanPage(number);
+
+    canvas.width = cleaned.width;
+    canvas.height = cleaned.height;
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(cleaned, 0, 0);
+
+    document.getElementById("pageNumber").textContent =
+      "Page " + number + " / " + pdf.numPages;
+
+    answer.value = answers[number] || "";
+
+    previous.disabled = number === 1;
+    next.disabled = number === pdf.numPages;
+
+    updateProgress();
+
+  } catch (error) {
+    console.error(error);
+    cropStatus.textContent =
+      "Impossible d'afficher cette page.";
+
+  } finally {
+    busy = false;
+  }
+}
+
+pdfInput.addEventListener("change", async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  if (file.type !== "application/pdf") {
+    alert("Sélectionne un fichier PDF.");
+    return;
+  }
+
+  status.textContent = "Ouverture du PDF...";
+
+  try {
+    const data = await file.arrayBuffer();
+
+    pdf = await pdfjsLib.getDocument({
+      data: new Uint8Array(data)
+    }).promise;
+
+    fileKey = file.name.replace(/[^a-zA-Z0-9]/g, "_");
+    answers = {};
+
+    for (let i = 1; i <= pdf.numPages; i++) {
+      answers[i] = localStorage.getItem(storageKey(i)) || "";
+    }
+
+    document.getElementById("fileName").textContent =
+      file.name + " – " + pdf.numPages + " pages";
+
+    answer.disabled = false;
+    document.getElementById("exportPdf").disabled = false;
+    document.getElementById("exportAnswers").disabled = false;
+
+    status.textContent =
+      "PDF chargé. Préparation du scanner...";
+
+    await waitForOpenCV();
+    await showPage(1);
+
+  } catch (error) {
+    console.error(error);
+    status.textContent = "Impossible d'ouvrir le PDF.";
+  }
+});
+
+previous.addEventListener("click", () => {
+  showPage(currentPage - 1);
+});
+
+next.addEventListener("click", () => {
+  showPage(currentPage + 1);
+});
+
+answer.addEventListener("input", () => {
+  if (!pdf) return;
+
+  answers[currentPage] = answer.value;
+
+  localStorage.setItem(
+    storageKey(currentPage),
+    answer.value
+  );
+
+  document.getElementById("saveStatus").textContent =
+    "Réponse enregistrée automatiquement.";
+
+  updateProgress();
+});
+
+document.getElementById("exportPdf").addEventListener(
+  "click",
+  async () => {
+    if (!pdf || busy) return;
+
+    const button = document.getElementById("exportPdf");
+    button.disabled = true;
+    button.textContent = "Préparation du PDF...";
+
+    try {
+      const { jsPDF } = window.jspdf;
+      let output = null;
+
+      for (let i = 1; i <= pdf.numPages; i++) {
+        status.textContent =
+          "Recadrage de la page " + i + " / " + pdf.numPages;
+
+        const pageCanvas = await renderCleanPage(i);
+        const image = pageCanvas.toDataURL("image/jpeg", 0.88);
+
+        const width = pageCanvas.width;
+        const height = pageCanvas.height;
+
+        if (i === 1) {
+          output = new jsPDF({
+            orientation: width > height ? "landscape" : "portrait",
+            unit: "px",
+            format: [width, height],
+            compress: true
+          });
+        } else {
+          output.addPage(
+            [width, height],
+            width > height ? "landscape" : "portrait"
+          );
+        }
+
+        output.addImage(
+          image,
+          "JPEG",
+          0, 0, width, height,
+          undefined,
+          "FAST"
+        );
+      }
+
+      output.save("Cahier_recadre.pdf");
+
+      status.textContent =
+        "PDF recadré prêt à être téléchargé.";
+
+    } catch (error) {
+      console.error(error);
+      status.textContent =
+        "Erreur pendant la création du PDF.";
+
+    } finally {
+      button.disabled = false;
+      button.textContent = "Exporter le PDF recadré";
+    }
+  }
+);
+
+document.getElementById("exportAnswers").addEventListener(
+  "click",
+  () => {
+    if (!pdf) return;
+
+    let content = "MES RÉPONSES – CAHIER NUMÉRIQUE\n\n";
+
+    for (let i = 1; i <= pdf.numPages; i++) {
+      content += "PAGE " + i + "\n";
+      content += (answers[i] || "Aucune réponse") + "\n\n";
+    }
+
+    const blob = new Blob([content], {
+      type: "text/plain;charset=utf-8"
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "Mes_reponses.txt";
+    link.click();
+
+    URL.revokeObjectURL(url);
+  }
+);
+
+waitForOpenCV();
+</script>
+
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cahier numérique</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script async src="https://docs.opencv.org/4.x/opencv.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+:root {
+  --navy:#142D4E;
+  --blue:#3979B9;
+  --red:#D94343;
+  --bg:#F2F5F9;
+}
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:var(--bg);
+  color:#18283b;
+}
+
+header {
+  background:var(--navy);
+  color:white;
+  padding:20px;
+}
+header h1 { margin:0 0 6px; font-size:24px; }
+header p { margin:0; opacity:.85; }
+
+main {
+  max-width:1100px;
+  margin:auto;
+  padding:18px;
+}
+
+.panel {
+  background:white;
+  padding:18px;
+  border-radius:12px;
+  margin-bottom:16px;
+  box-shadow:0 2px 8px #0000000c;
+}
+
+button, .file-label {
+  border:0;
+  border-radius:8px;
+  padding:12px 16px;
+  background:var(--blue);
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+}
+button:disabled { opacity:.4; cursor:not-allowed; }
+
+.file-label {
+  display:inline-block;
+  background:var(--navy);
+}
+input[type=file] { display:none; }
+
+.navigation {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+}
+
+#pageNumber {
+  font-weight:bold;
+  color:var(--navy);
+}
+
+#pageCanvas {
+  display:block;
+  max-width:100%;
+  height:auto;
+  margin:15px auto;
+  border:1px solid #ddd;
+  background:white;
+}
+
+textarea {
+  width:100%;
+  min-height:150px;
+  resize:vertical;
+  border:1px solid #cbd5e1;
+  border-radius:9px;
+  padding:14px;
+  font:16px Arial,sans-serif;
+  line-height:1.5;
+}
+textarea:focus { outline:2px solid var(--blue); }
+
+.progress {
+  height:10px;
+  background:#e5eaf0;
+  border-radius:10px;
+  overflow:hidden;
+  margin-top:10px;
+}
+#progressBar {
+  height:100%;
+  width:0%;
+  background:var(--blue);
+}
+
+.status {
+  color:#52708e;
+  font-size:13px;
+  line-height:1.5;
+}
+
+.actions {
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+}
+
+.red { background:var(--red); }
+.secondary { background:#64748b; }
+
+@media(max-width:600px) {
+  main { padding:10px; }
+  .navigation button { flex:1; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>Cahier numérique</h1>
+  <p>Mes exercices – Scanner intelligent</p>
+</header>
+
+<main>
+
+  <section class="panel">
+    <h2>Mon document</h2>
+    <p>Importe ton PDF pour commencer.</p>
+
+    <label class="file-label" for="pdfFile">
+      Importer mon PDF
+    </label>
+    <input type="file" id="pdfFile" accept="application/pdf">
+
+    <p id="fileName">Aucun document importé.</p>
+    <p class="status" id="status">
+      Chargement des outils...
+    </p>
+  </section>
+
+  <section class="panel">
+    <div class="navigation">
+      <button id="previous" disabled>← Précédent</button>
+      <span id="pageNumber">Page 0 / 0</span>
+      <button id="next" disabled>Suivant →</button>
+    </div>
+
+    <canvas id="pageCanvas"></canvas>
+
+    <p class="status" id="cropStatus">
+      Le scanner intelligent est en attente.
+    </p>
+
+    <div class="progress">
+      <div id="progressBar"></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Ma réponse</h2>
+    <p>Écris ta réponse directement au clavier.</p>
+
+    <textarea id="answer"
+      placeholder="Écris ta réponse ici..."
+      disabled></textarea>
+
+    <p class="status" id="saveStatus">
+      Importe un document pour commencer.
+    </p>
+  </section>
+
+  <section class="panel">
+    <h2>Mon travail</h2>
+    <p id="completed">0 page avec une réponse</p>
+
+    <div class="actions">
+      <button id="exportPdf" disabled class="red">
+        Exporter le PDF recadré
+      </button>
+
+      <button id="exportAnswers" disabled>
+        Exporter mes réponses
+      </button>
+    </div>
+  </section>
+
+</main>
+
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc =
+"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+const pdfInput = document.getElementById("pdfFile");
+const canvas = document.getElementById("pageCanvas");
+const ctx = canvas.getContext("2d");
+const answer = document.getElementById("answer");
+
+const previous = document.getElementById("previous");
+const next = document.getElementById("next");
+
+let pdf = null;
+let currentPage = 1;
+let answers = {};
+let fileKey = "";
+let cvReady = false;
+let busy = false;
+
+const status = document.getElementById("status");
+const cropStatus = document.getElementById("cropStatus");
+
+function waitForOpenCV() {
+  return new Promise(resolve => {
+    if (window.cv && cv.Mat) {
+      cvReady = true;
+      resolve(true);
+      return;
+    }
+
+    let attempts = 0;
+
+    const timer = setInterval(() => {
+      attempts++;
+
+      if (window.cv && cv.Mat) {
+        clearInterval(timer);
+
+        if (typeof cv.onRuntimeInitialized === "function") {
+          // Le moteur est déjà initialisé.
+        }
+
+        cvReady = true;
+        status.textContent = "Scanner intelligent prêt.";
+        resolve(true);
+      }
+
+      if (attempts > 120) {
+        clearInterval(timer);
+        status.textContent =
+          "Le scanner n'a pas pu démarrer. Vérifie ta connexion.";
+        resolve(false);
+      }
+    }, 500);
+
+    if (window.cv) {
+      cv.onRuntimeInitialized = () => {
+        clearInterval(timer);
+        cvReady = true;
+        status.textContent = "Scanner intelligent prêt.";
+        resolve(true);
+      };
+    }
+  });
+}
+
+function storageKey(page) {
+  return "cahier_" + fileKey + "_page_" + page;
+}
+
+function updateProgress() {
+  if (!pdf) return;
+
+  const count = Object.values(answers)
+    .filter(value => value.trim().length > 0).length;
+
+  document.getElementById("completed").textContent =
+    count + " page(s) avec une réponse";
+
+  document.getElementById("progressBar").style.width =
+    (count / pdf.numPages * 100) + "%";
+}
+
+function distance(a, b) {
+  return Math.hypot(a.x - b.x, a.y - b.y);
+}
+
+function orderPoints(points) {
+  const sums = points.map(p => p.x + p.y);
+  const diffs = points.map(p => p.y - p.x);
+
+  return [
+    points[sums.indexOf(Math.min(...sums))],
+    points[diffs.indexOf(Math.min(...diffs))],
+    points[sums.indexOf(Math.max(...sums))],
+    points[diffs.indexOf(Math.max(...diffs))]
+  ];
+}
+
+function detectAndCrop(sourceCanvas) {
+  if (!cvReady) return sourceCanvas;
+
+  let src, gray, blurred, edges, contours, hierarchy;
+
+  try {
+    src = cv.imread(sourceCanvas);
+    gray = new cv.Mat();
+    blurred = new cv.Mat();
+    edges = new cv.Mat();
+    contours = new cv.MatVector();
+    hierarchy = new cv.Mat();
+
+    cv.cvtColor(src, gray, cv.COLOR_RGBA2GRAY);
+    cv.GaussianBlur(
+      gray, blurred, new cv.Size(5, 5), 0
+    );
+    cv.Canny(blurred, edges, 50, 150);
+
+    const kernel = cv.Mat.ones(5, 5, cv.CV_8U);
+    cv.dilate(edges, edges, kernel);
+    kernel.delete();
+
+    cv.findContours(
+      edges,
+      contours,
+      hierarchy,
+      cv.RETR_EXTERNAL,
+      cv.CHAIN_APPROX_SIMPLE
+    );
+
+    let best = null;
+    let bestArea = 0;
+
+    const imageArea = src.cols * src.rows;
+
+    for (let i = 0; i < contours.size(); i++) {
+      const contour = contours.get(i);
+      const perimeter = cv.arcLength(contour, true);
+      const approx = new cv.Mat();
+
+      cv.approxPolyDP(
+        contour,
+        approx,
+        0.02 * perimeter,
+        true
+      );
+
+      const area = Math.abs(cv.contourArea(contour));
+
+      if (
+        approx.rows === 4 &&
+        area > imageArea * 0.18 &&
+        area > bestArea &&
+        cv.isContourConvex(approx)
+      ) {
+        bestArea = area;
+
+        const points = [];
+        for (let j = 0; j < 4; j++) {
+          points.push({
+            x: approx.intAt(j, 0),
+            y: approx.intAt(j, 1)
+          });
+        }
+
+        best = orderPoints(points);
+      }
+
+      approx.delete();
+      contour.delete();
+    }
+
+    if (!best) {
+      cropStatus.textContent =
+        "Aucune feuille détectée : image originale conservée.";
+      return sourceCanvas;
+    }
+
+    const [tl, tr, br, bl] = best;
+
+    const width = Math.max(
+      distance(tl, tr),
+      distance(bl, br)
+    );
+
+    const height = Math.max(
+      distance(tl, bl),
+      distance(tr, br)
+    );
+
+    if (width < 100 || height < 100) {
+      cropStatus.textContent =
+        "Détection insuffisante : image originale conservée.";
+      return sourceCanvas;
+    }
+
+    const srcPoints = cv.matFromArray(
+      4, 1, cv.CV_32FC2,
+      [
+        tl.x, tl.y,
+        tr.x, tr.y,
+        br.x, br.y,
+        bl.x, bl.y
+      ]
+    );
+
+    const dstPoints = cv.matFromArray(
+      4, 1, cv.CV_32FC2,
+      [
+        0, 0,
+        width, 0,
+        width, height,
+        0, height
+      ]
+    );
+
+    const transform = cv.getPerspectiveTransform(
+      srcPoints, dstPoints
+    );
+
+    const output = new cv.Mat();
+
+    cv.warpPerspective(
+      src,
+      output,
+      transform,
+      new cv.Size(
+        Math.round(width),
+        Math.round(height)
+      ),
+      cv.INTER_CUBIC,
+      cv.BORDER_REPLICATE
+    );
+
+    const result = document.createElement("canvas");
+    cv.imshow(result, output);
+
+    srcPoints.delete();
+    dstPoints.delete();
+    transform.delete();
+    output.delete();
+
+    cropStatus.textContent =
+      "Feuille détectée : recadrage automatique effectué.";
+
+    return result;
+
+  } catch (error) {
+    console.error("Erreur du scanner :", error);
+    cropStatus.textContent =
+      "Erreur de recadrage : image originale conservée.";
+    return sourceCanvas;
+
+  } finally {
+    if (src) src.delete();
+    if (gray) gray.delete();
+    if (blurred) blurred.delete();
+    if (edges) edges.delete();
+    if (contours) contours.delete();
+    if (hierarchy) hierarchy.delete();
+  }
+}
+
+async function renderCleanPage(pageNumber) {
+  const page = await pdf.getPage(pageNumber);
+
+  const viewport = page.getViewport({ scale: 1.6 });
+
+  const original = document.createElement("canvas");
+  original.width = viewport.width;
+  original.height = viewport.height;
+
+  await page.render({
+    canvasContext: original.getContext("2d"),
+    viewport: viewport
+  }).promise;
+
+  return detectAndCrop(original);
+}
+
+async function showPage(number) {
+  if (!pdf || busy) return;
+  if (number < 1 || number > pdf.numPages) return;
+
+  busy = true;
+  currentPage = number;
+
+  previous.disabled = true;
+  next.disabled = true;
+
+  cropStatus.textContent =
+    "Analyse et recadrage de la page...";
+
+  try {
+    const cleaned = await renderCleanPage(number);
+
+    canvas.width = cleaned.width;
+    canvas.height = cleaned.height;
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(cleaned, 0, 0);
+
+    document.getElementById("pageNumber").textContent =
+      "Page " + number + " / " + pdf.numPages;
+
+    answer.value = answers[number] || "";
+
+    previous.disabled = number === 1;
+    next.disabled = number === pdf.numPages;
+
+    updateProgress();
+
+  } catch (error) {
+    console.error(error);
+    cropStatus.textContent =
+      "Impossible d'afficher cette page.";
+
+  } finally {
+    busy = false;
+  }
+}
+
+pdfInput.addEventListener("change", async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  if (file.type !== "application/pdf") {
+    alert("Sélectionne un fichier PDF.");
+    return;
+  }
+
+  status.textContent = "Ouverture du PDF...";
+
+  try {
+    const data = await file.arrayBuffer();
+
+    pdf = await pdfjsLib.getDocument({
+      data: new Uint8Array(data)
+    }).promise;
+
+    fileKey = file.name.replace(/[^a-zA-Z0-9]/g, "_");
+    answers = {};
+
+    for (let i = 1; i <= pdf.numPages; i++) {
+      answers[i] = localStorage.getItem(storageKey(i)) || "";
+    }
+
+    document.getElementById("fileName").textContent =
+      file.name + " – " + pdf.numPages + " pages";
+
+    answer.disabled = false;
+    document.getElementById("exportPdf").disabled = false;
+    document.getElementById("exportAnswers").disabled = false;
+
+    status.textContent =
+      "PDF chargé. Préparation du scanner...";
+
+    await waitForOpenCV();
+    await showPage(1);
+
+  } catch (error) {
+    console.error(error);
+    status.textContent = "Impossible d'ouvrir le PDF.";
+  }
+});
+
+previous.addEventListener("click", () => {
+  showPage(currentPage - 1);
+});
+
+next.addEventListener("click", () => {
+  showPage(currentPage + 1);
+});
+
+answer.addEventListener("input", () => {
+  if (!pdf) return;
+
+  answers[currentPage] = answer.value;
+
+  localStorage.setItem(
+    storageKey(currentPage),
+    answer.value
+  );
+
+  document.getElementById("saveStatus").textContent =
+    "Réponse enregistrée automatiquement.";
+
+  updateProgress();
+});
+
+document.getElementById("exportPdf").addEventListener(
+  "click",
+  async () => {
+    if (!pdf || busy) return;
+
+    const button = document.getElementById("exportPdf");
+    button.disabled = true;
+    button.textContent = "Préparation du PDF...";
+
+    try {
+      const { jsPDF } = window.jspdf;
+      let output = null;
+
+      for (let i = 1; i <= pdf.numPages; i++) {
+        status.textContent =
+          "Recadrage de la page " + i + " / " + pdf.numPages;
+
+        const pageCanvas = await renderCleanPage(i);
+        const image = pageCanvas.toDataURL("image/jpeg", 0.88);
+
+        const width = pageCanvas.width;
+        const height = pageCanvas.height;
+
+        if (i === 1) {
+          output = new jsPDF({
+            orientation: width > height ? "landscape" : "portrait",
+            unit: "px",
+            format: [width, height],
+            compress: true
+          });
+        } else {
+          output.addPage(
+            [width, height],
+            width > height ? "landscape" : "portrait"
+          );
+        }
+
+        output.addImage(
+          image,
+          "JPEG",
+          0, 0, width, height,
+          undefined,
+          "FAST"
+        );
+      }
+
+      output.save("Cahier_recadre.pdf");
+
+      status.textContent =
+        "PDF recadré prêt à être téléchargé.";
+
+    } catch (error) {
+      console.error(error);
+      status.textContent =
+        "Erreur pendant la création du PDF.";
+
+    } finally {
+      button.disabled = false;
+      button.textContent = "Exporter le PDF recadré";
+    }
+  }
+);
+
+document.getElementById("exportAnswers").addEventListener(
+  "click",
+  () => {
+    if (!pdf) return;
+
+    let content = "MES RÉPONSES – CAHIER NUMÉRIQUE\n\n";
+
+    for (let i = 1; i <= pdf.numPages; i++) {
+      content += "PAGE " + i + "\n";
+      content += (answers[i] || "Aucune réponse") + "\n\n";
+    }
+
+    const blob = new Blob([content], {
+      type: "text/plain;charset=utf-8"
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "Mes_reponses.txt";
+    link.click();
+
+    URL.revokeObjectURL(url);
+  }
+);
+
+waitForOpenCV();
+</script>
+
+</body>
+</html>
