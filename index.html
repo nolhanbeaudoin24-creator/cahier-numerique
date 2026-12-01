@@ -3,158 +3,986 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#142d4e">
 <title>Cahier numérique</title>
+
 <style>
-:root{--navy:#082c5d;--blue:#1760bd;--pale:#eaf1ff;--ink:#102447;--red:#e43b43}
-*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#e8effb;color:var(--ink)}
-.app{min-height:100vh;display:grid;grid-template-columns:230px 1fr;background:#eaf1ff}
-.sidebar{background:linear-gradient(180deg,#082d61,#061d40);color:white;padding:24px 12px;display:flex;flex-direction:column;min-height:100vh}
-.brand{text-align:center;padding:8px 8px 28px}.book{font-size:48px}.brand h1{font-size:25px;line-height:1.15;margin:10px 0}.brand p{font-size:14px;color:#d4e4ff}
-nav{display:grid;gap:8px}nav button{border:0;background:transparent;color:#fff;text-align:left;padding:14px 12px;border-radius:12px;font-size:16px;cursor:pointer}nav button.active,nav button:hover{background:#1760bd}
-.encourage{margin-top:auto;text-align:center;padding:22px 4px 5px;color:#e3edff}.train{font-size:48px}
-main{min-width:0}.topbar{height:82px;background:#082d61;color:white;display:flex;align-items:center;padding:0 28px;gap:18px;font-size:22px;font-weight:bold}.topbar span:last-child{margin-left:auto;font-size:16px;font-weight:normal}
-.content{padding:22px 20px;max-width:1800px;margin:auto}.filebar{background:white;border:1px solid #cbd9f1;border-radius:16px;padding:17px 20px;display:flex;align-items:center;gap:14px;margin-bottom:18px;box-shadow:0 2px 8px #18375a0c}.fileicon{font-size:34px;color:#1760bd}.filetitle{font-weight:bold;font-size:20px;min-width:0;overflow-wrap:anywhere}.pill{margin-left:auto;background:#edf3ff;border-radius:25px;padding:9px 16px;white-space:nowrap}.layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px}.viewer{background:#fff;border:1px solid #cbd9f1;border-radius:16px;overflow:hidden;min-width:0}.toolbar{height:64px;background:#242a33;color:white;display:flex;align-items:center;justify-content:center;gap:14px;padding:8px}.toolbar button{border:0;background:transparent;color:white;font-size:24px;cursor:pointer;padding:7px 12px}.counter{background:#343b48;border-radius:9px;padding:10px 18px;min-width:110px;text-align:center}.pagearea{height:min(68vh,820px);min-height:420px;background:#dce4f0;display:flex;justify-content:center;align-items:center;overflow:auto;padding:12px}.pagearea canvas{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;box-shadow:0 2px 12px #142b4a30;background:white}.pager{display:flex;align-items:center;justify-content:space-between;padding:15px 18px;gap:10px}.pager button,.primary{border:0;border-radius:28px;padding:13px 22px;background:#1760bd;color:white;font-weight:bold;font-size:16px;cursor:pointer}.pager button:disabled{background:#cbd4e3;color:#66758d}.pagecount{border:1px solid #c5d4ec;border-radius:25px;padding:12px 22px;background:#f8faff;font-weight:bold;white-space:nowrap}
-.answer{background:#fff;border:1px solid #cbd9f1;border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:14px}.answer h2{margin:0;font-size:23px}.answer label{font-size:17px;line-height:1.4}.answer textarea{width:100%;min-height:270px;resize:vertical;border:1px solid #aebfda;border-radius:12px;padding:15px;font:17px Arial;color:#142747}.saved{color:#168b56;font-weight:bold;font-size:15px;min-height:24px}.bottom{display:grid;grid-template-columns:1fr 310px;gap:14px;margin-top:16px}.progress,.export{background:white;border:1px solid #cbd9f1;border-radius:16px;padding:18px}.progress h2{font-size:22px;margin:0 0 12px}.progressline{display:flex;align-items:center;gap:14px;font-weight:bold}.bar{height:16px;background:#d9e2f1;border-radius:20px;flex:1;overflow:hidden}.bar>div{height:100%;background:#1760bd;width:0}.export button{width:100%;height:100%;min-height:65px;background:#e43b43;color:white;border:0;border-radius:13px;font-size:16px;font-weight:bold;cursor:pointer}
-.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.tools button,.tools label{border:1px solid #b9c9e2;background:white;border-radius:9px;padding:10px 13px;color:#17345e;cursor:pointer;font-size:14px}.tools input{display:none}.status{font-size:13px;color:#50627d;margin-top:6px;min-height:18px}
-@media(max-width:900px){.app{grid-template-columns:1fr}.sidebar{min-height:auto;padding:10px}.brand{padding:0 0 8px}.book,.encourage{display:none}.brand h1{font-size:19px;margin:2px}.brand p{margin:3px}nav{grid-template-columns:repeat(3,1fr)}nav button{text-align:center;padding:10px 4px;font-size:13px}.topbar{height:60px;padding:0 14px;font-size:17px}.content{padding:12px}.layout{grid-template-columns:1fr}.answer{order:2}.answer textarea{min-height:130px}.bottom{grid-template-columns:1fr}.pagearea{height:60vh;min-height:300px}.filebar{padding:12px}.filetitle{font-size:15px}.pill{font-size:12px;padding:7px 10px}}
+:root{
+  --navy:#142d4e;
+  --blue:#3979b9;
+  --light:#eaf3fb;
+  --red:#d94343;
+  --ink:#243449;
+  --muted:#718096;
+  --line:#e4eaf0;
+  --bg:#f4f7fb;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  font-family:Arial,Helvetica,sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+}
+
+button,input,textarea{font:inherit}
+
+.app{
+  min-height:100vh;
+  display:grid;
+  grid-template-columns:230px 1fr;
+}
+
+.sidebar{
+  background:var(--navy);
+  color:white;
+  padding:24px 16px;
+  display:flex;
+  flex-direction:column;
+  gap:22px;
+}
+
+.brand{
+  font-size:21px;
+  font-weight:800;
+  padding:4px 8px;
+}
+
+.brand small{
+  display:block;
+  color:#a9c8e8;
+  font-size:11px;
+  font-weight:500;
+  margin-top:5px;
+}
+
+.nav-title{
+  font-size:10px;
+  text-transform:uppercase;
+  letter-spacing:1.4px;
+  color:#91aac4;
+  padding:0 10px;
+}
+
+.nav-item{
+  padding:12px;
+  border-radius:9px;
+  color:#dce8f5;
+  font-size:14px;
+}
+
+.nav-item.active{
+  background:var(--blue);
+  color:white;
+  font-weight:700;
+}
+
+.sidebar-foot{
+  margin-top:auto;
+  color:#a9c0d8;
+  font-size:11px;
+  line-height:1.6;
+  padding:8px;
+}
+
+main{min-width:0}
+
+.topbar{
+  height:72px;
+  background:white;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 28px;
+}
+
+.topbar h1{
+  font-size:19px;
+  color:var(--navy);
+  margin:0;
+}
+
+.status{
+  font-size:12px;
+  color:var(--muted);
+}
+
+.content{
+  padding:24px;
+  max-width:1500px;
+  margin:auto;
+}
+
+.toolbar{
+  display:flex;
+  gap:10px;
+  align-items:center;
+  flex-wrap:wrap;
+  margin-bottom:18px;
+}
+
+button,.file-label{
+  border:0;
+  border-radius:8px;
+  padding:10px 14px;
+  background:var(--blue);
+  color:white;
+  cursor:pointer;
+  font-weight:700;
+  font-size:13px;
+}
+
+button.secondary,.file-label.secondary{
+  background:#e8eef5;
+  color:var(--navy);
+}
+
+button.danger{
+  background:#fff0f0;
+  color:#b52f2f;
+}
+
+button:disabled{
+  opacity:.45;
+  cursor:not-allowed;
+}
+
+.file-label input{display:none}
+
+.layout{
+  display:grid;
+  grid-template-columns:minmax(0,1.55fr) minmax(280px,.8fr);
+  gap:18px;
+  align-items:start;
+}
+
+.panel{
+  background:white;
+  border-radius:13px;
+  box-shadow:0 3px 14px #1835530b;
+  overflow:hidden;
+}
+
+.panel-head{
+  padding:16px 18px;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+}
+
+.panel-head strong{
+  font-size:14px;
+  color:var(--navy);
+}
+
+.panel-body{padding:18px}
+
+.viewer{
+  min-height:520px;
+  background:#e9eef4;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:18px;
+  overflow:auto;
+}
+
+#pageCanvas{
+  display:block;
+  max-width:100%;
+  height:auto;
+  max-height:76vh;
+  background:white;
+  box-shadow:0 4px 18px #122b451c;
+}
+
+.empty{
+  color:#718096;
+  text-align:center;
+  max-width:360px;
+  line-height:1.6;
+}
+
+.page-meta{
+  font-size:12px;
+  color:var(--muted);
+}
+
+.pager{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  padding:14px;
+  border-top:1px solid var(--line);
+}
+
+.pager button{padding:8px 12px}
+
+.answer-label{
+  display:block;
+  font-weight:700;
+  font-size:13px;
+  color:var(--navy);
+  margin-bottom:10px;
+}
+
+textarea{
+  width:100%;
+  min-height:360px;
+  resize:vertical;
+  border:1px solid #dce4ed;
+  border-radius:9px;
+  padding:13px;
+  line-height:1.55;
+  color:var(--ink);
+  outline:none;
+}
+
+textarea:focus{
+  border-color:var(--blue);
+  box-shadow:0 0 0 3px #3979b91a;
+}
+
+.save-state{
+  font-size:11px;
+  color:#718096;
+  margin-top:9px;
+}
+
+.progress{
+  height:7px;
+  background:#e8eef5;
+  border-radius:20px;
+  overflow:hidden;
+  margin:10px 0;
+}
+
+.progress>span{
+  display:block;
+  height:100%;
+  width:0;
+  background:var(--blue);
+  transition:width .2s;
+}
+
+.info{
+  font-size:12px;
+  color:var(--muted);
+  line-height:1.6;
+}
+
+#log{
+  font-size:12px;
+  line-height:1.6;
+  color:#536579;
+  white-space:pre-line;
+  margin-top:10px;
+}
+
+@media(max-width:900px){
+  .app{grid-template-columns:1fr}
+  .sidebar{display:none}
+  .content{padding:14px}
+  .topbar{padding:0 16px}
+  .layout{grid-template-columns:1fr}
+  .viewer{min-height:360px}
+  textarea{min-height:220px}
+}
 </style>
 </head>
+
 <body>
+
 <div class="app">
+
 <aside class="sidebar">
- <div class="brand"><div class="book">▤</div><h1>Cahier<br>numérique</h1><p>Mes exercices – 95 pages</p></div>
- <nav><button class="active">⌂　Accueil</button><button>▤　Mes cours</button><button>▰　Mes fichiers</button><button>▥　Progression</button><button>⚙　Paramètres</button></nav>
- <div class="encourage"><div class="train">🚄</div><b>Bon courage !</b></div>
-</aside>
-<main>
- <header class="topbar">🎓　<i>Apprendre · Réviser · Réussir</i><span>◉　Nolhan</span></header>
- <div class="content">
-  <section class="filebar"><div class="fileicon">▤</div><div class="filetitle" id="filename">Mon document : document.pdf</div><span id="fileStatus">⏳</span><span class="pill" id="totalPill">95 pages</span><span id="topCounter">Page 1 / 95</span></section>
-  <div class="tools">
-   <label>Importer le PDF<input type="file" id="pdfInput" accept="application/pdf"></label>
-   <button id="sortBtn">Reconnaître les numéros et classer</button>
-   <button id="resetSort">Ordre du PDF</button>
+
+  <div class="brand">
+    Cahier numérique
+    <small>ESPACE DE TRAVAIL</small>
   </div>
-  <div class="status" id="status">Chargement de document.pdf…</div>
-  <section class="layout">
-   <div class="viewer">
-    <div class="toolbar"><button id="zoomOut" title="Dézoomer">−</button><button id="zoomIn" title="Zoomer">＋</button><button id="fitBtn" title="Ajuster">⛶</button><span class="counter" id="counter">1 / 95</span><button id="prevBtn">‹</button><button id="nextBtn">›</button></div>
-    <div class="pagearea" id="pageArea"><canvas id="pageCanvas"></canvas></div>
-    <div class="pager"><button id="prevBottom">← Précédent</button><span class="pagecount" id="bottomCounter">Page 1 / 95</span><button id="nextBottom">Suivant →</button></div>
-   </div>
-   <aside class="answer">
-    <h2>✎　Ma réponse</h2><label for="answer">Écris ta réponse directement au clavier :</label>
-    <textarea id="answer" placeholder="Écris ta réponse ici…"></textarea>
-    <div class="saved" id="saved">✓ Réponse enregistrée automatiquement</div>
-   </aside>
-  </section>
-  <section class="bottom">
-   <div class="progress"><h2>▥　Progression</h2><div class="progressline"><span id="doneText">0 / 95 pages complétées</span><div class="bar"><div id="barFill"></div></div><span id="percent">0 %</span></div></div>
-   <div class="export"><button id="exportBtn">⇩　Exporter mes réponses<br>(en .txt)</button></div>
-  </section>
- </div>
+
+  <div class="nav-title">Mon espace</div>
+
+  <div class="nav-item active">Mes exercices</div>
+  <div class="nav-item">Mes réponses</div>
+  <div class="nav-item">Progression</div>
+
+  <div class="sidebar-foot">
+    Cahier numérique<br>
+    Lecture · Classement · Réponses
+  </div>
+
+</aside>
+
+<main>
+
+<header class="topbar">
+  <h1>Mon cahier numérique</h1>
+  <div class="status" id="status">
+    En attente du document PDF
+  </div>
+</header>
+
+<div class="content">
+
+<div class="toolbar">
+
+  <button id="sortBtn">Classer les pages</button>
+
+  <label class="file-label secondary">
+    Importer un PDF
+    <input id="pdfInput" type="file" accept="application/pdf">
+  </label>
+
+  <button class="secondary" id="exportBtn">
+    Exporter mes réponses
+  </button>
+
+  <button class="secondary" id="zoomOut">−</button>
+  <button class="secondary" id="zoomIn">+</button>
+
+  <button class="danger" id="resetOrder">
+    Ordre du PDF
+  </button>
+
+</div>
+
+<div class="layout">
+
+<section class="panel">
+
+  <div class="panel-head">
+    <strong>Feuille d'exercice</strong>
+    <span class="page-meta" id="pageMeta">
+      Aucune page chargée
+    </span>
+  </div>
+
+  <div class="viewer" id="viewer">
+
+    <div class="empty">
+      Le document <b>document.pdf</b> sera chargé automatiquement
+      s'il se trouve dans le même dossier que ce fichier.
+      <br><br>
+      Tu peux aussi utiliser « Importer un PDF ».
+    </div>
+
+    <canvas id="pageCanvas" hidden></canvas>
+
+  </div>
+
+  <div class="pager">
+
+    <button class="secondary" id="prevBtn" disabled>
+      ← Précédent
+    </button>
+
+    <span class="page-meta" id="pageCount">0 / 0</span>
+
+    <button class="secondary" id="nextBtn" disabled>
+      Suivant →
+    </button>
+
+  </div>
+
+</section>
+
+<section class="panel">
+
+  <div class="panel-head">
+    <strong>Ma réponse</strong>
+    <span class="page-meta" id="printedNo">
+      Page imprimée : —
+    </span>
+  </div>
+
+  <div class="panel-body">
+
+    <label class="answer-label" for="answer">
+      Écris ta réponse au clavier
+    </label>
+
+    <textarea id="answer"
+      placeholder="Saisis ta réponse ici…"></textarea>
+
+    <div class="save-state" id="saveState">
+      Les réponses sont enregistrées automatiquement sur cet appareil.
+    </div>
+
+    <div class="progress">
+      <span id="progressBar"></span>
+    </div>
+
+    <div class="info" id="progressText">
+      0 page avec réponse
+    </div>
+
+    <div id="log"></div>
+
+  </div>
+
+</section>
+
+</div>
+</div>
 </main>
 </div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://docs.opencv.org/4.x/opencv.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
 <script>
 "use strict";
-pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-const $=id=>document.getElementById(id);
-let pdf=null,order=[],position=0,zoom=1,renderTask=null,answers={},docKey="cahier-document",worker=null;
-const canvas=$("pageCanvas"),ctx=canvas.getContext("2d");
-const say=t=>$("status").textContent=t;
-function keyFor(n){return docKey+"_page_"+n}
-function loadAnswer(){ $("answer").value=answers[order[position]]||""; }
-function updateUI(){
- const n=order.length?order[position]:0,total=order.length;
- $("counter").textContent=n+" / "+total;$("bottomCounter").textContent="Page "+(position+1)+" / "+total;$("topCounter").textContent="Page "+(position+1)+" / "+total;
- $("totalPill").textContent=total+" pages";$("prevBtn").disabled=$("prevBottom").disabled=position<=0;$("nextBtn").disabled=$("nextBottom").disabled=position>=total-1;
- const done=Object.values(answers).filter(v=>v.trim()).length,pct=total?Math.round(done/total*100):0;
- $("doneText").textContent=done+" / "+total+" pages complétées";$("barFill").style.width=pct+"%";$("percent").textContent=pct+" %";
- loadAnswer();
+
+pdfjsLib.GlobalWorkerOptions.workerSrc =
+"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+const $ = id => document.getElementById(id);
+
+const canvas = $("pageCanvas");
+const ctx = canvas.getContext("2d");
+
+let pdfDoc = null;
+let pdfName = "document.pdf";
+let order = [];
+let current = 0;
+let zoom = 1.25;
+let answers = {};
+let printedNumbers = {};
+let worker = null;
+let sorting = false;
+
+let storageKey = "cahier-numerique-v3:" + pdfName;
+
+function setStatus(message){
+  $("status").textContent = message;
 }
+
+function currentPdfPage(){
+  return order[current];
+}
+
+function pageKey(number){
+  return String(number);
+}
+
+function saveAnswer(){
+
+  if(!pdfDoc) return;
+
+  const number = currentPdfPage();
+
+  if(!number) return;
+
+  answers[pageKey(number)] = $("answer").value;
+
+  try{
+    localStorage.setItem(storageKey,JSON.stringify(answers));
+  }catch(error){}
+
+  $("saveState").textContent =
+    "Réponse enregistrée automatiquement.";
+
+  updateProgress();
+}
+
+function updateProgress(){
+
+  const total = pdfDoc ? pdfDoc.numPages : 0;
+
+  const done = Object.values(answers)
+    .filter(value => String(value || "").trim())
+    .length;
+
+  $("progressBar").style.width =
+    (total ? Math.min(100,done/total*100) : 0) + "%";
+
+  $("progressText").textContent =
+    done + " page(s) avec réponse sur " + total;
+}
+
+function updatePager(){
+
+  const number = currentPdfPage();
+
+  $("pageCount").textContent =
+    pdfDoc ? (current+1) + " / " + order.length : "0 / 0";
+
+  $("pageMeta").textContent =
+    pdfDoc ? "Page du PDF " + number : "Aucune page chargée";
+
+  $("printedNo").textContent =
+    "Page imprimée : " +
+    (printedNumbers[number] ?? "à identifier");
+
+  $("prevBtn").disabled = !pdfDoc || current <= 0;
+
+  $("nextBtn").disabled =
+    !pdfDoc || current >= order.length-1;
+
+  $("answer").value =
+    pdfDoc ? (answers[pageKey(number)] || "") : "";
+}
+
 async function renderPage(){
- if(!pdf||!order.length)return;
- if(renderTask){try{renderTask.cancel()}catch(e){}}
- const actual=order[position],page=await pdf.getPage(actual),base=page.getViewport({scale:1});
- const available=Math.max(300,$("pageArea").clientWidth-30),scale=Math.min(2.2,available/base.width)*zoom;
- const vp=page.getViewport({scale});
- canvas.width=Math.round(vp.width);canvas.height=Math.round(vp.height);
- renderTask=page.render({canvasContext:ctx,viewport:vp});
- try{await renderTask.promise}catch(e){if(e.name!=="RenderingCancelledException")throw e}
- await cropCurrentPage();updateUI();
+
+  if(!pdfDoc) return;
+
+  const number = currentPdfPage();
+
+  const page = await pdfDoc.getPage(number);
+
+  const viewport = page.getViewport({scale:zoom});
+
+  canvas.width = Math.round(viewport.width);
+  canvas.height = Math.round(viewport.height);
+
+  canvas.hidden = false;
+
+  await page.render({
+    canvasContext:ctx,
+    viewport
+  }).promise;
+
+  updatePager();
+  updateProgress();
 }
-function cvReady(){return !!(window.cv&&cv.Mat&&cv.findContours)}
-async function cropCurrentPage(){
- if(!cvReady())return;
- try{
-  const src=cv.imread(canvas),gray=new cv.Mat(),blur=new cv.Mat(),edges=new cv.Mat(),contours=new cv.MatVector(),hier=new cv.Mat();
-  cv.cvtColor(src,gray,cv.COLOR_RGBA2GRAY);cv.GaussianBlur(gray,blur,new cv.Size(5,5),0);cv.Canny(blur,edges,45,140);
-  cv.findContours(edges,contours,hier,cv.RETR_LIST,cv.CHAIN_APPROX_SIMPLE);
-  let best=null,bestArea=0;
-  for(let i=0;i<contours.size();i++){
-   const c=contours.get(i),peri=cv.arcLength(c,true),approx=new cv.Mat();
-   cv.approxPolyDP(c,approx,.02*peri,true);
-   if(approx.rows===4){const area=Math.abs(cv.contourArea(approx));if(area>bestArea&&area>src.cols*src.rows*.18){bestArea=area;if(best)best.delete();best=approx.clone()}}
-   approx.delete();c.delete();
+
+async function openPdf(data,name){
+
+  setStatus("Chargement du PDF…");
+
+  const loading = pdfjsLib.getDocument({data});
+
+  pdfDoc = await loading.promise;
+
+  pdfName = name || "document.pdf";
+
+  storageKey = "cahier-numerique-v3:" + pdfName;
+
+  try{
+    answers = JSON.parse(
+      localStorage.getItem(storageKey) || "{}"
+    );
+  }catch(error){
+    answers = {};
   }
-  if(best){
-   const pts=[];for(let i=0;i<4;i++)pts.push({x:best.intAt(i,0),y:best.intAt(i,1)});
-   const sum=p=>p.x+p.y,diff=p=>p.x-p.y;
-   const tl=pts.reduce((a,b)=>sum(a)<sum(b)?a:b),br=pts.reduce((a,b)=>sum(a)>sum(b)?a:b),tr=pts.reduce((a,b)=>diff(a)>diff(b)?a:b),bl=pts.reduce((a,b)=>diff(a)<diff(b)?a:b);
-   const width=Math.max(Math.hypot(br.x-bl.x,br.y-bl.y),Math.hypot(tr.x-tl.x,tr.y-tl.y));
-   const height=Math.max(Math.hypot(tr.x-br.x,tr.y-br.y),Math.hypot(tl.x-bl.x,tl.y-bl.y));
-   const dest=cv.matFromArray(4,1,cv.CV_32FC2,[0,0,width-1,0,width-1,height-1,0,height-1]);
-   const from=cv.matFromArray(4,1,cv.CV_32FC2,[tl.x,tl.y,tr.x,tr.y,br.x,br.y,bl.x,bl.y]);
-   const M=cv.getPerspectiveTransform(from,dest),out=new cv.Mat();
-   cv.warpPerspective(src,out,M,new cv.Size(Math.round(width),Math.round(height)),cv.INTER_CUBIC,cv.BORDER_REPLICATE);
-   canvas.width=out.cols;canvas.height=out.rows;cv.imshow(canvas,out);
-   dest.delete();from.delete();M.delete();out.delete();best.delete();
-  }
-  src.delete();gray.delete();blur.delete();edges.delete();contours.delete();hier.delete();
- }catch(e){console.warn("Recadrage automatique non appliqué :",e)}
+
+  order = Array.from(
+    {length:pdfDoc.numPages},
+    (_,index)=>index+1
+  );
+
+  current = 0;
+  printedNumbers = {};
+
+  $("viewer").querySelector(".empty")?.remove();
+
+  $("log").textContent =
+    "Document chargé : " + pdfDoc.numPages + " pages.";
+
+  setStatus(pdfDoc.numPages + " pages chargées");
+
+  await renderPage();
 }
-async function loadPdf(data,name){
- say("Ouverture du PDF…");const task=pdfjsLib.getDocument({data});pdf=await task.promise;order=Array.from({length:pdf.numPages},(_,i)=>i+1);position=0;answers={};docKey="cahier-"+name.replace(/[^a-z0-9]/gi,"_");
- for(let i=1;i<=pdf.numPages;i++){const v=localStorage.getItem(keyFor(i));if(v!==null)answers[i]=v}
- $("filename").textContent="Mon document : "+name;$("fileStatus").textContent="✓";$("totalPill").textContent=pdf.numPages+" pages";
- say(pdf.numPages+" pages chargées. Le recadrage se fait à l'affichage.");await renderPage();
-}
-$("pdfInput").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{await loadPdf(new Uint8Array(await f.arrayBuffer()),f.name)}catch(err){say("Impossible d'ouvrir le PDF : "+err.message)}});
+
 async function loadDefault(){
- try{const r=await fetch("./document.pdf");if(!r.ok)throw Error("document.pdf introuvable");const b=new Uint8Array(await r.arrayBuffer());await loadPdf(b,"document.pdf")}
- catch(e){say("Ajoute le fichier PDF dans le dépôt GitHub sous le nom document.pdf, à côté de index.html, ou importe-le avec le bouton ci-dessus.")}
-}
-async function move(d){if(!pdf)return;position=Math.max(0,Math.min(order.length-1,position+d));await renderPage()}
-$("prevBtn").onclick=$("prevBottom").onclick=()=>move(-1);$("nextBtn").onclick=$("nextBottom").onclick=()=>move(1);
-$("zoomIn").onclick=()=>{zoom=Math.min(2.5,zoom+.15);renderPage()};$("zoomOut").onclick=()=>{zoom=Math.max(.6,zoom-.15);renderPage()};$("fitBtn").onclick=()=>{zoom=1;renderPage()};
-$("answer").addEventListener("input",()=>{const p=order[position];answers[p]=$("answer").value;localStorage.setItem(keyFor(p),answers[p]);$("saved").textContent="✓ Réponse enregistrée automatiquement";updateProgressOnly()});
-function updateProgressOnly(){const done=Object.values(answers).filter(v=>v.trim()).length,pct=order.length?Math.round(done/order.length*100):0;$("doneText").textContent=done+" / "+order.length+" pages complétées";$("barFill").style.width=pct+"%";$("percent").textContent=pct+" %"}
-$("exportBtn").onclick=()=>{const text=order.map((p,i)=>"Page PDF "+p+"\n"+(answers[p]||"")).join("\n\n--------------------\n\n");const a=document.createElement("a"),url=URL.createObjectURL(new Blob([text],{type:"text/plain;charset=utf-8"}));a.href=url;a.download="mes-reponses-cahier.txt";a.click();URL.revokeObjectURL(url)};
-$("resetSort").onclick=async()=>{order=Array.from({length:pdf.numPages},(_,i)=>i+1);position=0;await renderPage();say("Ordre initial du PDF restauré.")};
-$("sortBtn").onclick=async()=>{
- if(!pdf)return;say("Préparation du scanner OCR…");
- if(!window.Tesseract){say("Le moteur OCR n'a pas chargé. Vérifie ta connexion Internet.");return}
- try{
-  if(!worker)worker=await Tesseract.createWorker("fra");
-  const found=[];
-  for(let i=1;i<=pdf.numPages;i++){
-   say("Lecture des numéros : "+i+" / "+pdf.numPages);
-   const page=await pdf.getPage(i),vp=page.getViewport({scale:1.6}),c=document.createElement("canvas");c.width=vp.width;c.height=vp.height;
-   await page.render({canvasContext:c.getContext("2d"),viewport:vp}).promise;
-   const w=c.width,h=c.height,region=document.createElement("canvas");region.width=Math.round(w*.32);region.height=Math.round(h*.16);
-   region.getContext("2d").drawImage(c,Math.round(w*.68),Math.round(h*.84),region.width,region.height,0,0,region.width,region.height);
-   const {data}=await worker.recognize(region);const nums=(data.text.match(/\b\d{1,3}\b/g)||[]).map(Number).filter(n=>n>0&&n<1000);
-   found.push({pdf:i,num:nums.length?nums[nums.length-1]:null});
+
+  try{
+
+    const response = await fetch("./document.pdf");
+
+    if(!response.ok){
+      throw new Error("document.pdf introuvable");
+    }
+
+    const buffer = await response.arrayBuffer();
+
+    await openPdf(new Uint8Array(buffer),"document.pdf");
+
+  }catch(error){
+
+    setStatus("Importe ton fichier PDF");
+
+    $("log").textContent =
+      "Place document.pdf à côté de index.html, " +
+      "ou importe-le avec le bouton prévu.";
   }
-  const known=found.filter(x=>x.num!==null).sort((a,b)=>a.num-b.num||a.pdf-b.pdf),unknown=found.filter(x=>x.num===null);
-  order=[...known.map(x=>x.pdf),...unknown.map(x=>x.pdf)];position=0;await renderPage();
-  say("Classement terminé : "+known.length+" pages numérotées reconnues, "+unknown.length+" à vérifier (placées à la fin).");
- }catch(e){say("Erreur OCR : "+e.message)}
+}
+
+$("pdfInput").addEventListener("change",async event=>{
+
+  const file = event.target.files[0];
+
+  if(!file) return;
+
+  await openPdf(
+    new Uint8Array(await file.arrayBuffer()),
+    file.name
+  );
+
+});
+
+$("answer").addEventListener("input",saveAnswer);
+
+$("prevBtn").onclick = async()=>{
+
+  if(current > 0){
+
+    saveAnswer();
+
+    current--;
+
+    await renderPage();
+  }
 };
-if(window.cv){cv.onRuntimeInitialized=()=>say("Scanner prêt. Chargement du document…")}
+
+$("nextBtn").onclick = async()=>{
+
+  if(current < order.length-1){
+
+    saveAnswer();
+
+    current++;
+
+    await renderPage();
+  }
+};
+
+$("zoomIn").onclick = async()=>{
+
+  zoom = Math.min(2.4,zoom+.15);
+
+  await renderPage();
+};
+
+$("zoomOut").onclick = async()=>{
+
+  zoom = Math.max(.65,zoom-.15);
+
+  await renderPage();
+};
+
+$("resetOrder").onclick = async()=>{
+
+  if(!pdfDoc) return;
+
+  saveAnswer();
+
+  order = Array.from(
+    {length:pdfDoc.numPages},
+    (_,index)=>index+1
+  );
+
+  current = 0;
+
+  await renderPage();
+
+  $("log").textContent =
+    "Ordre original du PDF restauré.";
+};
+
+$("exportBtn").onclick = ()=>{
+
+  if(!pdfDoc) return;
+
+  saveAnswer();
+
+  const lines = [
+    "CAHIER NUMÉRIQUE - " + pdfName,
+    ""
+  ];
+
+  order.forEach(number=>{
+
+    const answer =
+      (answers[pageKey(number)] || "").trim();
+
+    if(answer){
+
+      lines.push(
+        "Page imprimée " +
+        (printedNumbers[number] ?? "?") +
+        " (PDF " + number + ")",
+        answer,
+        ""
+      );
+    }
+  });
+
+  const blob = new Blob(
+    [lines.join("\n")],
+    {type:"text/plain;charset=utf-8"}
+  );
+
+  const link = document.createElement("a");
+
+  link.href = URL.createObjectURL(blob);
+  link.download = "mes-reponses-cahier.txt";
+
+  link.click();
+
+  URL.revokeObjectURL(link.href);
+};
+
+/* RECONNAISSANCE DES NUMÉROS */
+
+function parseCandidates(text){
+
+  const cleaned = text
+    .replace(/[Oo]/g,"0")
+    .replace(/[Il|]/g,"1");
+
+  const matches = cleaned.match(/\b\d{1,3}\b/g) || [];
+
+  return matches
+    .map(Number)
+    .filter(number=>number>=1 && number<=300);
+}
+
+async function getOcrWorker(){
+
+  if(worker) return worker;
+
+  worker = await Tesseract.createWorker("fra",1,{
+    logger:message=>{
+
+      if(message.status==="recognizing text"){
+
+        setStatus(
+          "OCR : " +
+          Math.round((message.progress || 0)*100) +
+          " %"
+        );
+      }
+    }
+  });
+
+  await worker.setParameters({
+    tessedit_pageseg_mode:Tesseract.PSM.SPARSE_TEXT,
+    preserve_interword_spaces:"1"
+  });
+
+  return worker;
+}
+
+/*
+  Recherche dans les deux coins inférieurs :
+  - bas gauche
+  - bas droite
+*/
+
+async function recognizeBottomCorners(pageNumber){
+
+  const page = await pdfDoc.getPage(pageNumber);
+
+  const viewport = page.getViewport({scale:2.2});
+
+  const tempCanvas = document.createElement("canvas");
+
+  tempCanvas.width = Math.round(viewport.width);
+  tempCanvas.height = Math.round(viewport.height);
+
+  await page.render({
+    canvasContext:tempCanvas.getContext("2d"),
+    viewport
+  }).promise;
+
+  const width = tempCanvas.width;
+  const height = tempCanvas.height;
+
+  const bandHeight = Math.round(height*.19);
+  const bandWidth = Math.round(width*.22);
+  const y = height-bandHeight;
+
+  const boxes = [
+
+    {
+      x:0,
+      y,
+      w:bandWidth,
+      h:bandHeight,
+      label:"gauche"
+    },
+
+    {
+      x:width-bandWidth,
+      y,
+      w:bandWidth,
+      h:bandHeight,
+      label:"droite"
+    }
+
+  ];
+
+  const ocr = await getOcrWorker();
+
+  const found = [];
+
+  for(const box of boxes){
+
+    const crop = document.createElement("canvas");
+
+    crop.width = box.w*2;
+    crop.height = box.h*2;
+
+    const cropContext = crop.getContext("2d");
+
+    cropContext.imageSmoothingEnabled = false;
+
+    cropContext.drawImage(
+      tempCanvas,
+      box.x,
+      box.y,
+      box.w,
+      box.h,
+      0,
+      0,
+      crop.width,
+      crop.height
+    );
+
+    const result = await ocr.recognize(crop);
+
+    const numbers = parseCandidates(result.data.text);
+
+    if(numbers.length){
+
+      found.push({
+        number:numbers[0],
+        corner:box.label
+      });
+    }
+  }
+
+  tempCanvas.width = 0;
+
+  if(!found.length) return null;
+
+  return found[0].number;
+}
+
+/* CLASSEMENT AUTOMATIQUE */
+
+$("sortBtn").onclick = async()=>{
+
+  if(!pdfDoc || sorting) return;
+
+  sorting = true;
+
+  $("sortBtn").disabled = true;
+
+  const original = [...order];
+
+  const detected = {};
+
+  const unknown = [];
+
+  $("log").textContent =
+    "Lecture des numéros imprimés en bas à gauche et en bas à droite…";
+
+  try{
+
+    for(let i=0;i<original.length;i++){
+
+      const pageNumber = original[i];
+
+      setStatus(
+        "Analyse de la page " +
+        (i+1) + " / " + original.length
+      );
+
+      try{
+
+        detected[pageNumber] =
+          await recognizeBottomCorners(pageNumber);
+
+      }catch(error){
+
+        detected[pageNumber] = null;
+      }
+
+      if(!detected[pageNumber]){
+
+        unknown.push(pageNumber);
+      }
+
+      const recognized =
+        Object.values(detected).filter(Boolean).length;
+
+      $("log").textContent =
+        "Analyse OCR : " + (i+1) +
+        " / " + original.length +
+        " pages\nNuméros reconnus : " +
+        recognized +
+        "\nÀ vérifier : " + unknown.length;
+    }
+
+    printedNumbers = detected;
+
+    const known = original
+      .filter(number=>Number.isInteger(detected[number]))
+      .sort((a,b)=>detected[a]-detected[b]);
+
+    order = [...known,...unknown];
+
+    current = 0;
+
+    await renderPage();
+
+    const duplicates = [];
+
+    const seen = new Set();
+
+    known.forEach(number=>{
+
+      if(seen.has(detected[number])){
+        duplicates.push(detected[number]);
+      }
+
+      seen.add(detected[number]);
+    });
+
+    $("log").textContent =
+      "Classement terminé.\n" +
+      known.length + " numéro(s) reconnu(s).\n" +
+      unknown.length +
+      " page(s) sans numéro reconnu, conservée(s) à la fin dans l'ordre d'origine." +
+      (duplicates.length
+        ? "\nNuméro(s) en double à vérifier : " +
+          [...new Set(duplicates)].join(", ")
+        : "");
+
+    setStatus("Classement terminé");
+
+  }catch(error){
+
+    $("log").textContent =
+      "Le classement a rencontré une erreur : " +
+      error.message;
+
+    setStatus("Erreur pendant le classement");
+
+  }finally{
+
+    sorting = false;
+
+    $("sortBtn").disabled = false;
+  }
+};
+
+window.addEventListener("beforeunload",saveAnswer);
+
 loadDefault();
+
 </script>
-</body></html>
+
+</body>
+</html>
