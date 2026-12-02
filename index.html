@@ -5,40 +5,40 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cahier numérique</title>
-
 <style>
-:root{
---navy:#082c5d;--blue:#1760bd;--pale:#eaf1ff;
---ink:#102447;--red:#e43b43;--green:#15965b;
-}
+:root{--navy:#082c5d;--blue:#1760bd;--pale:#eaf1ff;--ink:#102447;--red:#e43b43;--green:#15965b}
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#e8effb;color:var(--ink)}
 button{cursor:pointer;font-family:inherit}
 .app{min-height:100vh;display:grid;grid-template-columns:230px minmax(0,1fr);background:var(--pale)}
 .sidebar{background:linear-gradient(180deg,#082d61,#061d40);color:white;padding:24px 12px;display:flex;flex-direction:column;min-height:100vh}
-.brand{text-align:center;padding:8px 8px 28px}
-.book{font-size:48px}
+.brand{text-align:center;padding:8px 8px 28px}.book{font-size:48px}
 .brand h1{font-size:25px;line-height:1.15;margin:10px 0}
 .brand p{font-size:14px;color:#d4e4ff}
 nav{display:grid;gap:8px}
 nav button{border:0;background:transparent;color:white;text-align:left;padding:14px 12px;border-radius:12px;font-size:16px}
 nav button.active,nav button:hover{background:var(--blue)}
 .encourage{margin-top:auto;text-align:center;padding:22px 4px 5px;color:#e3edff}
-.train{font-size:48px}
-main{min-width:0}
+.train{font-size:48px}main{min-width:0}
 .topbar{min-height:82px;background:#082d61;color:white;display:flex;align-items:center;padding:0 28px;gap:18px;font-size:22px;font-weight:bold}
 .topbar .user{margin-left:auto;font-size:16px;font-weight:normal}
 .content{padding:22px 20px;max-width:1800px;margin:auto}
+.authbox{background:white;border:1px solid #cbd9f1;border-radius:16px;padding:17px;margin-bottom:14px}
+.authbox h2{margin:0 0 12px;font-size:20px}
+.authrow{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.authbox input{padding:11px;border:1px solid #b9c9e2;border-radius:9px;min-width:180px;flex:1}
+.authbox button{border:0;border-radius:9px;padding:11px 15px;background:var(--blue);color:white;font-weight:bold}
+.authbox button.secondary{background:#eaf1ff;color:#17345e}
+.authbox button:disabled{opacity:.5}
+#authStatus{font-size:13px;color:#50627d;margin-top:10px;line-height:1.5}
 .filebar{background:white;border:1px solid #cbd9f1;border-radius:16px;padding:17px 20px;display:flex;align-items:center;gap:14px;margin-bottom:12px;flex-wrap:wrap}
-.fileicon{font-size:34px;color:var(--blue)}
-.filetitle{font-weight:bold;font-size:20px;min-width:0;overflow-wrap:anywhere}
+.fileicon{font-size:34px;color:var(--blue)}.filetitle{font-weight:bold;font-size:20px;min-width:0;overflow-wrap:anywhere}
 .filecheck{color:var(--green);font-size:25px}
 .pill{margin-left:auto;background:#edf3ff;border-radius:25px;padding:9px 16px;white-space:nowrap}
 .tools{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .tools button,.tools label{border:1px solid #b9c9e2;background:white;border-radius:9px;padding:10px 13px;color:#17345e;cursor:pointer;font-size:14px;font-weight:bold}
 .tools button.primary{background:var(--blue);color:white;border-color:var(--blue)}
-.tools button:disabled{opacity:.55;cursor:wait}
-.tools input{display:none}
+.tools button:disabled{opacity:.55;cursor:wait}.tools input{display:none}
 .status{font-size:13px;color:#50627d;margin:6px 0 14px;min-height:18px;line-height:1.5}
 .file-list{font-size:12px;color:#536783;margin:5px 0 12px;line-height:1.6}
 .progress-track{height:7px;background:#d9e2f1;border-radius:20px;overflow:hidden;margin:7px 0 14px}
@@ -55,8 +55,7 @@ main{min-width:0}
 .pager button:disabled{background:#cbd4e3;color:#66758d}
 .pagecount{border:1px solid #c5d4ec;border-radius:25px;padding:12px 22px;background:#f8faff;font-weight:bold;white-space:nowrap}
 .answer{background:white;border:1px solid #cbd9f1;border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:14px}
-.answer h2{margin:0;font-size:23px}
-.answer label{font-size:17px;line-height:1.4}
+.answer h2{margin:0;font-size:23px}.answer label{font-size:17px;line-height:1.4}
 .answer textarea{width:100%;min-height:270px;resize:vertical;border:1px solid #aebfda;border-radius:12px;padding:15px;font:17px Arial;color:#142747}
 .saved{color:var(--green);font-weight:bold;font-size:15px;min-height:24px}
 .bottom{display:grid;grid-template-columns:1fr 310px;gap:14px;margin-top:16px}
@@ -67,36 +66,27 @@ main{min-width:0}
 .bar div{height:100%;background:var(--blue);width:0}
 .export button{width:100%;height:100%;min-height:65px;background:var(--red);color:white;border:0;border-radius:13px;font-size:16px;font-weight:bold}
 @media(max-width:900px){
-.app{grid-template-columns:1fr}
-.sidebar{min-height:auto;padding:10px}
-.brand{padding:0 0 8px}
-.book,.encourage{display:none}
-.brand h1{font-size:19px;margin:2px}
-.brand p{margin:3px}
+.app{grid-template-columns:1fr}.sidebar{min-height:auto;padding:10px}
+.brand{padding:0 0 8px}.book,.encourage{display:none}
+.brand h1{font-size:19px;margin:2px}.brand p{margin:3px}
 nav{grid-template-columns:repeat(3,1fr)}
 nav button{text-align:center;padding:10px 4px;font-size:13px}
 .topbar{min-height:60px;padding:0 14px;font-size:17px}
-.content{padding:12px}
-.layout{grid-template-columns:1fr}
-.answer{order:2}
-.answer textarea{min-height:130px}
-.bottom{grid-template-columns:1fr}
-.pagearea{height:60vh;min-height:300px}
-.filebar{padding:12px}
-.filetitle{font-size:15px}
+.content{padding:12px}.layout{grid-template-columns:1fr}
+.answer{order:2}.answer textarea{min-height:130px}
+.bottom{grid-template-columns:1fr}.pagearea{height:60vh;min-height:300px}
+.filebar{padding:12px}.filetitle{font-size:15px}
 .pill{font-size:12px;padding:7px 10px}
 }
 @media(max-width:450px){
-.topbar .user{display:none}
-.pager{padding:10px}
+.topbar .user{display:none}.pager{padding:10px}
 .pager button{padding:11px 13px;font-size:13px}
 .pagecount{padding:10px;font-size:13px}
-.progressline{flex-wrap:wrap}
-.bar{min-width:100%;order:3}
+.progressline{flex-wrap:wrap}.bar{min-width:100%;order:3}
+.authbox input{min-width:100%}
 }
 </style>
 </head>
-
 <body>
 <div class="app">
 <aside class="sidebar">
@@ -114,14 +104,32 @@ nav button{text-align:center;padding:10px 4px;font-size:13px}
 </nav>
 <div class="encourage"><div class="train">🚄</div><b>Bon courage !</b></div>
 </aside>
-
 <main>
 <header class="topbar">
 🎓　<i>Apprendre · Réviser · Réussir</i>
-<span class="user">◉　Nolhan</span>
+<span class="user" id="topUser">◉　Mode sans compte</span>
 </header>
-
 <div class="content">
+
+<section class="authbox">
+<h2>Mon espace personnel</h2>
+<div class="authrow">
+<input id="email" type="email" autocomplete="email" placeholder="Adresse e-mail">
+<input id="password" type="password" autocomplete="current-password" placeholder="Mot de passe">
+</div>
+<div class="authrow" style="margin-top:10px">
+<button id="signupBtn">Créer mon compte</button>
+<button id="loginBtn">Se connecter</button>
+<button id="googleBtn" class="secondary">Continuer avec Google</button>
+<button id="logoutBtn" class="secondary" hidden>Déconnexion</button>
+</div>
+<div class="authrow" style="margin-top:10px">
+<button id="cloudSaveBtn" class="secondary" hidden>Sauvegarder mes PDF et réponses en ligne</button>
+<button id="cloudLoadBtn" class="secondary" hidden>Récupérer mes cahiers en ligne</button>
+</div>
+<div id="authStatus">Tu peux utiliser le cahier sans compte. Connecte-toi pour sauvegarder tes documents en ligne et les retrouver sur un autre appareil.</div>
+</section>
+
 <section class="filebar">
 <div class="fileicon">▤</div>
 <div class="filetitle" id="filename">Mon cahier : aucun PDF</div>
@@ -129,7 +137,6 @@ nav button{text-align:center;padding:10px 4px;font-size:13px}
 <span class="pill" id="totalPill">0 pages</span>
 <span id="topCounter">Page 0 / 0</span>
 </section>
-
 <div class="tools">
 <label>Importer plusieurs PDF
 <input type="file" id="pdfInput" accept="application/pdf,.pdf" multiple>
@@ -140,11 +147,9 @@ nav button{text-align:center;padding:10px 4px;font-size:13px}
 <button class="primary" id="sortBtn">Vérifier et classer les pages</button>
 <button id="resetSort">Ordre des PDF</button>
 </div>
-
 <div class="file-list" id="fileList">Aucun document importé.</div>
 <div class="status" id="status">Importe un ou plusieurs PDF pour commencer.</div>
 <div class="progress-track"><div id="ocrProgress"></div></div>
-
 <section class="layout">
 <div class="viewer">
 <div class="toolbar">
@@ -152,19 +157,15 @@ nav button{text-align:center;padding:10px 4px;font-size:13px}
 <button id="zoomOut" title="Dézoomer">−</button>
 <button id="fitBtn" title="Ajuster">⛶</button>
 <span class="counter" id="counter">0 / 0</span>
-<button id="prevBtn">‹</button>
-<button id="nextBtn">›</button>
+<button id="prevBtn">‹</button><button id="nextBtn">›</button>
 </div>
-<div class="pagearea" id="pageArea">
-<canvas id="pageCanvas"></canvas>
-</div>
+<div class="pagearea" id="pageArea"><canvas id="pageCanvas"></canvas></div>
 <div class="pager">
 <button id="prevBottom">← Précédent</button>
 <span class="pagecount" id="bottomCounter">Page 0 / 0</span>
 <button id="nextBottom">Suivant →</button>
 </div>
 </div>
-
 <aside class="answer">
 <h2>✎　Ma réponse</h2>
 <label for="answer">Écris ta réponse directement au clavier :</label>
@@ -172,7 +173,6 @@ nav button{text-align:center;padding:10px 4px;font-size:13px}
 <div class="saved" id="saved">Les réponses seront enregistrées automatiquement.</div>
 </aside>
 </section>
-
 <section class="bottom">
 <div class="progress-box">
 <h2>▥　Progression</h2>
@@ -191,671 +191,451 @@ nav button{text-align:center;padding:10px 4px;font-size:13px}
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 "use strict";
+
+/* CONFIGURATION SUPABASE */
+const SUPABASE_URL = "https://kzbegwlxacqpeonbcmxa.supabase.co";
+const SUPABASE_KEY = "sb_publishable_2nvw2LD64o64a_F8Q6R4Zw_pIp1aZkZ";
+const PDF_BUCKETS = ["cahier-pdfs","cahiers-pdfs"];
+
+const supabase = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 pdfjsLib.GlobalWorkerOptions.workerSrc =
 "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 
 const $ = id => document.getElementById(id);
-
-let documents = [];
-let order = [];
-let position = 0;
-let zoom = 1;
-let renderTask = null;
-let answers = {};
-let worker = null;
-let ocrLoading = null;
-let sorting = false;
-let renderVersion = 0;
-
+let documents = [], order = [], position = 0, zoom = 1;
+let renderTask = null, answers = {}, worker = null, ocrLoading = null;
+let sorting = false, renderVersion = 0, currentUser = null;
 const canvas = $("pageCanvas");
 const ctx = canvas.getContext("2d");
 
-/* OUTILS */
+function say(message){$("status").textContent=message}
+function authSay(message){$("authStatus").textContent=message}
+function setProgress(value){$("ocrProgress").style.width=Math.max(0,Math.min(100,value))+"%"}
+function safeName(name){return name.replace(/[^a-z0-9]/gi,"_").slice(0,80)}
+function answerKey(page){return "cahier_multi_answer_"+page.doc.id+"_"+page.pdfPage}
+function cacheKey(doc){return "cahier_multi_numbers_"+doc.id}
+function createPage(doc,pdfPage){return {doc,pdfPage,printedNumber:null,method:null}}
 
-function say(message) {
-$("status").textContent = message;
+function loadDocumentCache(doc){
+try{doc.detectedPages=JSON.parse(localStorage.getItem(cacheKey(doc))||"{}")}
+catch(error){doc.detectedPages={}}
+}
+function saveDocumentCache(doc){
+try{localStorage.setItem(cacheKey(doc),JSON.stringify(doc.detectedPages))}
+catch(error){console.warn("Cache indisponible",error)}
 }
 
-function setProgress(value) {
-$("ocrProgress").style.width =
-Math.max(0,Math.min(100,value)) + "%";
+/* RÉPONSES LOCALES */
+function readLocalAnswer(page){
+const key=answerKey(page);
+if(Object.prototype.hasOwnProperty.call(answers,key))return answers[key];
+const saved=localStorage.getItem(key);
+answers[key]=saved||"";
+return answers[key];
 }
-
-function safeName(name) {
-return name.replace(/[^a-z0-9]/gi,"_").slice(0,80);
+function loadAnswer(){
+const page=order[position];
+$("answer").value=page?readLocalAnswer(page):"";
+$("answer").disabled=!page;
 }
-
-function answerKey(page) {
-return "cahier_multi_answer_" + page.doc.id + "_" + page.pdfPage;
+function updateProgress(){
+const total=order.length;
+const done=order.filter(page=>readLocalAnswer(page).trim()).length;
+const percent=total?Math.round(done/total*100):0;
+$("doneText").textContent=done+" / "+total+" pages complétées";
+$("barFill").style.width=percent+"%";
+$("percent").textContent=percent+" %";
 }
-
-function cacheKey(doc) {
-return "cahier_multi_numbers_" + doc.id;
+function updateUI(){
+const total=order.length,current=total?position+1:0;
+$("counter").textContent=current+" / "+total;
+$("bottomCounter").textContent="Page "+current+" / "+total;
+$("topCounter").textContent="Page "+current+" / "+total;
+$("totalPill").textContent=total+" pages";
+$("prevBtn").disabled=$("prevBottom").disabled=position<=0;
+$("nextBtn").disabled=$("nextBottom").disabled=position>=total-1;
+loadAnswer();updateProgress();
 }
-
-function loadDocumentCache(doc) {
-try {
-doc.detectedPages = JSON.parse(
-localStorage.getItem(cacheKey(doc)) || "{}"
-);
-} catch(error) {
-doc.detectedPages = {};
-}
-}
-
-function saveDocumentCache(doc) {
-try {
-localStorage.setItem(
-cacheKey(doc),
-JSON.stringify(doc.detectedPages)
-);
-} catch(error) {
-console.warn("Cache indisponible",error);
-}
-}
-
-function createPage(doc,pdfPage) {
-return {
-doc:doc,
-pdfPage:pdfPage,
-printedNumber:null,
-method:null
-};
-}
-
-/* PROGRESSION */
-
-function updateProgress() {
-const total = order.length;
-const done = Object.values(answers)
-.filter(v => v && v.trim()).length;
-
-const percent = total ? Math.round(done/total*100) : 0;
-
-$("doneText").textContent =
-done + " / " + total + " pages complétées";
-
-$("barFill").style.width = percent + "%";
-$("percent").textContent = percent + " %";
-}
-
-function loadAnswer() {
-const page = order[position];
-
-$("answer").value = page ? answers[answerKey(page)] || "" : "";
-$("answer").disabled = !page;
-}
-
-function updateUI() {
-const total = order.length;
-const current = total ? position+1 : 0;
-
-$("counter").textContent = current + " / " + total;
-$("bottomCounter").textContent = "Page " + current + " / " + total;
-$("topCounter").textContent = "Page " + current + " / " + total;
-$("totalPill").textContent = total + " pages";
-
-$("prevBtn").disabled = $("prevBottom").disabled = position <= 0;
-$("nextBtn").disabled = $("nextBottom").disabled = position >= total-1;
-
-loadAnswer();
-updateProgress();
-}
-
-function updateDocumentInfo() {
-const totalPages = order.length;
-
-$("sidebarInfo").textContent =
-documents.length + " PDF · " + totalPages + " pages";
-
-$("filename").textContent = documents.length
-? documents.length + " document(s) dans le cahier"
-: "Mon cahier : aucun PDF";
-
-$("fileStatus").textContent = documents.length ? "✓" : "⏳";
-
-$("fileList").textContent = documents.length
-? documents.map((doc,i)=>
-(i+1) + ". " + doc.name + " (" + doc.pdf.numPages + " pages)"
-).join(" · ")
-: "Aucun document importé.";
-
+function updateDocumentInfo(){
+$("sidebarInfo").textContent=documents.length+" PDF · "+order.length+" pages";
+$("filename").textContent=documents.length?documents.length+" document(s) dans le cahier":"Mon cahier : aucun PDF";
+$("fileStatus").textContent=documents.length?"✓":"⏳";
+$("fileList").textContent=documents.length?documents.map((doc,i)=>(i+1)+". "+doc.name+" ("+doc.pdf.numPages+" pages)").join(" · "):"Aucun document importé.";
 updateUI();
 }
 
-/* LECTEUR */
-
-async function renderPage() {
-if (!order.length) {
-canvas.width = 0;
-canvas.height = 0;
-updateUI();
-return;
+/* LECTEUR PDF */
+async function renderPage(){
+if(!order.length){canvas.width=0;canvas.height=0;updateUI();return}
+const version=++renderVersion;
+if(renderTask){try{renderTask.cancel()}catch(error){}}
+const current=order[position];
+const page=await current.doc.pdf.getPage(current.pdfPage);
+if(version!==renderVersion)return;
+const base=page.getViewport({scale:1});
+const available=Math.max(300,$("pageArea").clientWidth-30);
+const fit=Math.min(2.2,available/base.width);
+const viewport=page.getViewport({scale:fit*zoom});
+canvas.width=Math.round(viewport.width);canvas.height=Math.round(viewport.height);
+renderTask=page.render({canvasContext:ctx,viewport});
+try{await renderTask.promise}
+catch(error){if(error.name!=="RenderingCancelledException")throw error}
+if(version===renderVersion)updateUI();
 }
 
-const version = ++renderVersion;
-if(renderTask) {
-try { renderTask.cancel(); } catch(error) {}
-}
-
-const current = order[position];
-const page = await current.doc.pdf.getPage(current.pdfPage);
-
-if(version !== renderVersion) return;
-
-const base = page.getViewport({scale:1});
-const available = Math.max(300,$("pageArea").clientWidth-30);
-const fit = Math.min(2.2,available/base.width);
-const viewport = page.getViewport({scale:fit*zoom});
-
-canvas.width = Math.round(viewport.width);
-canvas.height = Math.round(viewport.height);
-
-renderTask = page.render({
-canvasContext:ctx,
-viewport:viewport
-});
-
-try {
-await renderTask.promise;
-} catch(error) {
-if(error.name !== "RenderingCancelledException") throw error;
-}
-
-if(version === renderVersion) updateUI();
-}
-
-/* IMPORTATION DE PLUSIEURS PDF */
-
-async function importFiles(fileList,replace) {
-const files = Array.from(fileList || [])
-.filter(file =>
-file.type === "application/pdf" ||
-file.name.toLowerCase().endsWith(".pdf")
-);
-
-if(!files.length) {
-say("Sélectionne au moins un fichier PDF.");
-return;
-}
-
-if(replace) {
-documents = [];
-order = [];
-answers = {};
-position = 0;
-}
-
-say("Importation de " + files.length + " PDF…");
-
-let imported = 0;
-
-for(const file of files) {
-try {
-say("Chargement de " + file.name + "…");
-
-const data = new Uint8Array(await file.arrayBuffer());
-const task = pdfjsLib.getDocument({data:data});
-const loadedPdf = await task.promise;
-
-const fingerprint = loadedPdf.fingerprints
-? loadedPdf.fingerprints[0]
-: String(Date.now());
-
-const doc = {
-name:file.name,
-pdf:loadedPdf,
-id:safeName(file.name) + "_" + safeName(String(fingerprint)),
-detectedPages:{}
-};
-
-loadDocumentCache(doc);
-documents.push(doc);
-
-for(let page=1;page<=loadedPdf.numPages;page++) {
-order.push(createPage(doc,page));
-}
-
+/* IMPORT PDF */
+async function importFiles(fileList,replace){
+const files=Array.from(fileList||[]).filter(file=>file.type==="application/pdf"||file.name.toLowerCase().endsWith(".pdf"));
+if(!files.length){say("Sélectionne au moins un fichier PDF.");return}
+if(replace){documents=[];order=[];answers={};position=0}
+say("Importation de "+files.length+" PDF…");
+let imported=0;
+for(const file of files){
+try{
+say("Chargement de "+file.name+"…");
+const data=new Uint8Array(await file.arrayBuffer());
+const task=pdfjsLib.getDocument({data:data});
+const loadedPdf=await task.promise;
+const fingerprint=loadedPdf.fingerprints?loadedPdf.fingerprints[0]:String(Date.now());
+const doc={name:file.name,pdf:loadedPdf,bytes:data,id:safeName(file.name)+"_"+safeName(String(fingerprint)),detectedPages:{},cloudId:null,cloudOnly:false};
+loadDocumentCache(doc);documents.push(doc);
+for(let page=1;page<=loadedPdf.numPages;page++)order.push(createPage(doc,page));
 imported++;
-
-} catch(error) {
-console.error(error);
-say("Impossible de charger " + file.name + " : " + error.message);
+}catch(error){console.error(error);say("Impossible de charger "+file.name+" : "+error.message)}
 }
+position=0;zoom=1;updateDocumentInfo();setProgress(0);
+if(imported){say(imported+" PDF importé(s). "+order.length+" pages au total.");await renderPage()}
+else say("Aucun PDF n'a pu être importé.");
 }
-
-position = 0;
-zoom = 1;
-
-updateDocumentInfo();
-setProgress(0);
-
-if(imported) {
-say(imported + " PDF importé(s). " + order.length + " pages au total.");
-await renderPage();
-} else {
-say("Aucun PDF n'a pu être importé.");
-}
-
-}
-
-$("pdfInput").addEventListener("change",async event=>{
-await importFiles(event.target.files,true);
-event.target.value = "";
-});
-
-$("addPdfInput").addEventListener("change",async event=>{
-await importFiles(event.target.files,false);
-event.target.value = "";
-});
+$("pdfInput").addEventListener("change",async e=>{await importFiles(e.target.files,true);e.target.value=""});
+$("addPdfInput").addEventListener("change",async e=>{await importFiles(e.target.files,false);e.target.value=""});
 
 /* NAVIGATION */
-
-async function movePage(direction) {
-if(!order.length) return;
-
-position = Math.max(0,Math.min(order.length-1,position+direction));
+async function movePage(direction){
+if(!order.length)return;
+position=Math.max(0,Math.min(order.length-1,position+direction));
 await renderPage();
 }
+$("prevBtn").onclick=$("prevBottom").onclick=()=>movePage(-1);
+$("nextBtn").onclick=$("nextBottom").onclick=()=>movePage(1);
+$("zoomIn").onclick=()=>{zoom=Math.min(2.5,zoom+.15);renderPage()};
+$("zoomOut").onclick=()=>{zoom=Math.max(.6,zoom-.15);renderPage()};
+$("fitBtn").onclick=()=>{zoom=1;renderPage()};
 
-$("prevBtn").onclick = $("prevBottom").onclick = () => movePage(-1);
-$("nextBtn").onclick = $("nextBottom").onclick = () => movePage(1);
-
-$("zoomIn").onclick = () => {
-zoom = Math.min(2.5,zoom+0.15);
-renderPage();
-};
-
-$("zoomOut").onclick = () => {
-zoom = Math.max(0.6,zoom-0.15);
-renderPage();
-};
-
-$("fitBtn").onclick = () => {
-zoom = 1;
-renderPage();
-};
-
-/* REPONSES AUTOMATIQUES */
-
+/* ENREGISTREMENT DES RÉPONSES */
 $("answer").addEventListener("input",()=>{
-const page = order[position];
-if(!page) return;
-
-const key = answerKey(page);
-answers[key] = $("answer").value;
-
-try {
-localStorage.setItem(key,answers[key]);
-$("saved").textContent = "✓ Réponse enregistrée automatiquement";
-} catch(error) {
-$("saved").textContent = "Sauvegarde impossible : stockage plein.";
-}
-
+const page=order[position];if(!page)return;
+const key=answerKey(page);answers[key]=$("answer").value;
+try{localStorage.setItem(key,answers[key]);$("saved").textContent="✓ Réponse enregistrée sur cet appareil"}
+catch(error){$("saved").textContent="Sauvegarde locale impossible : stockage plein."}
 updateProgress();
 });
 
-/* OCR A LA DEMANDE */
-
-function loadOCRScript() {
-if(worker) return Promise.resolve(worker);
-if(ocrLoading) return ocrLoading;
-
-ocrLoading = new Promise((resolve,reject)=>{
-if(window.Tesseract) {
-resolve();
-return;
-}
-
-const script = document.createElement("script");
-script.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
-script.onload = resolve;
-script.onerror = () => reject(new Error("Impossible de charger le moteur OCR."));
+/* OCR */
+function loadOCRScript(){
+if(worker)return Promise.resolve(worker);
+if(ocrLoading)return ocrLoading;
+ocrLoading=new Promise((resolve,reject)=>{
+if(window.Tesseract){resolve();return}
+const script=document.createElement("script");
+script.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+script.onload=resolve;script.onerror=()=>reject(new Error("Impossible de charger le moteur OCR."));
 document.head.appendChild(script);
-
 }).then(async()=>{
-worker = await Tesseract.createWorker("eng");
-
-await worker.setParameters({
-tessedit_char_whitelist:"0123456789",
-tessedit_pageseg_mode:"11"
-});
-
+worker=await Tesseract.createWorker("eng");
+await worker.setParameters({tessedit_char_whitelist:"0123456789",tessedit_pageseg_mode:"11"});
 return worker;
-
-}).catch(error=>{
-ocrLoading = null;
-throw error;
-});
-
+}).catch(error=>{ocrLoading=null;throw error});
 return ocrLoading;
 }
-
-/* RECONNAISSANCE DU NUMERO DANS LE TEXTE PDF */
-
-async function readNumberFromText(page) {
-try {
-const content = await page.getTextContent();
-const view = page.view;
-const width = view[2]-view[0];
-const height = view[3]-view[1];
-
-const candidates = [];
-
-for(const item of content.items) {
-if(!item.str || !item.str.trim()) continue;
-
-const x = item.transform[4]-view[0];
-const y = item.transform[5]-view[1];
-
-const bottom = y < height*0.22;
-const corner = x < width*0.36 || x > width*0.64;
-
-if(!bottom || !corner) continue;
-
-const matches = item.str.match(/\b\d{1,3}\b/g) || [];
-
-for(const match of matches) {
-const number = Number(match);
-if(number>=1 && number<=300) {
-candidates.push({number:number,y:y});
+async function readNumberFromText(page){
+try{
+const content=await page.getTextContent(),view=page.view;
+const width=view[2]-view[0],height=view[3]-view[1],candidates=[];
+for(const item of content.items){
+if(!item.str||!item.str.trim())continue;
+const x=item.transform[4]-view[0],y=item.transform[5]-view[1];
+const bottom=y<height*.22,corner=x<width*.36||x>width*.64;
+if(!bottom||!corner)continue;
+const matches=item.str.match(/\b\d{1,3}\b/g)||[];
+for(const match of matches){const number=Number(match);if(number>=1&&number<=300)candidates.push({number,y})}
 }
+if(!candidates.length)return null;
+candidates.sort((a,b)=>a.y-b.y);return candidates[0].number;
+}catch(error){return null}
 }
-}
-
-if(!candidates.length) return null;
-
-candidates.sort((a,b)=>a.y-b.y);
-return candidates[0].number;
-
-} catch(error) {
-return null;
-}
-}
-
-/* OCR DES DEUX COINS INFERIEURS */
-
-async function readNumberWithOCR(page) {
+async function readNumberWithOCR(page){
 await loadOCRScript();
-
-const viewport = page.getViewport({scale:1.5});
-
-const source = document.createElement("canvas");
-source.width = Math.round(viewport.width);
-source.height = Math.round(viewport.height);
-
-await page.render({
-canvasContext:source.getContext("2d"),
-viewport:viewport
-}).promise;
-
-const w = source.width;
-const h = source.height;
-const cw = Math.round(w*0.34);
-const ch = Math.round(h*0.19);
-const y = h-ch;
-
-const crop = document.createElement("canvas");
-crop.width = cw*2;
-crop.height = ch;
-
-const cropCtx = crop.getContext("2d");
-cropCtx.fillStyle = "white";
-cropCtx.fillRect(0,0,crop.width,crop.height);
-
+const viewport=page.getViewport({scale:1.5});
+const source=document.createElement("canvas");
+source.width=Math.round(viewport.width);source.height=Math.round(viewport.height);
+await page.render({canvasContext:source.getContext("2d"),viewport}).promise;
+const w=source.width,h=source.height,cw=Math.round(w*.34),ch=Math.round(h*.19),y=h-ch;
+const crop=document.createElement("canvas");crop.width=cw*2;crop.height=ch;
+const cropCtx=crop.getContext("2d");cropCtx.fillStyle="white";cropCtx.fillRect(0,0,crop.width,crop.height);
 cropCtx.drawImage(source,0,y,cw,ch,0,0,cw,ch);
 cropCtx.drawImage(source,w-cw,y,cw,ch,cw,0,cw,ch);
-
-const result = await worker.recognize(crop);
-const matches = (result.data.text || "").match(/\d{1,3}/g) || [];
-
-const numbers = matches.map(Number).filter(n=>n>=1 && n<=300);
-
-return numbers.length ? numbers[numbers.length-1] : null;
+const result=await worker.recognize(crop);
+const matches=(result.data.text||"").match(/\d{1,3}/g)||[];
+const numbers=matches.map(Number).filter(n=>n>=1&&n<=300);
+return numbers.length?numbers[numbers.length-1]:null;
+}
+async function recognizePageNumber(doc,pageNumber){
+const page=await doc.pdf.getPage(pageNumber);
+const direct=await readNumberFromText(page);
+if(direct!==null)return {number:direct,method:"texte PDF"};
+return {number:await readNumberWithOCR(page),method:"OCR"};
 }
 
-/* VERIFICATION D'UNE PAGE */
-
-async function recognizePageNumber(doc,pageNumber) {
-const page = await doc.pdf.getPage(pageNumber);
-
-const direct = await readNumberFromText(page);
-
-if(direct !== null) {
-return {number:direct,method:"texte PDF"};
-}
-
-const scanned = await readNumberWithOCR(page);
-
-return {number:scanned,method:"OCR"};
-}
-
-/* CLASSEMENT DE TOUS LES PDF ENSEMBLE */
-
-$("sortBtn").onclick = async()=>{
-if(!documents.length || !order.length) {
-say("Importe d'abord un ou plusieurs PDF.");
-return;
-}
-
-if(sorting) return;
-
-sorting = true;
-$("sortBtn").disabled = true;
-$("resetSort").disabled = true;
-$("pdfInput").disabled = true;
-$("addPdfInput").disabled = true;
-
-try {
-const found = [];
-const total = order.length;
-
-let cachedCount = 0;
-let directCount = 0;
-let ocrCount = 0;
-
+/* CLASSEMENT */
+$("sortBtn").onclick=async()=>{
+if(!documents.length||!order.length){say("Importe d'abord un ou plusieurs PDF.");return}
+if(sorting)return;
+sorting=true;
+$("sortBtn").disabled=$("resetSort").disabled=$("pdfInput").disabled=$("addPdfInput").disabled=true;
+try{
+const found=[],total=order.length;let cachedCount=0,directCount=0,ocrCount=0,completed=0;
 setProgress(0);
-
-let completed = 0;
-
-for(const doc of documents) {
-for(let i=1;i<=doc.pdf.numPages;i++) {
-const cached = doc.detectedPages[i];
-
-if(cached && Object.prototype.hasOwnProperty.call(cached,"number")) {
-found.push({
-doc:doc,
-pdfPage:i,
-printedNumber:cached.number,
-method:cached.method
-});
-
-cachedCount++;
-completed++;
-setProgress(completed/total*100);
-continue;
+for(const doc of documents){
+for(let i=1;i<=doc.pdf.numPages;i++){
+const cached=doc.detectedPages[i];
+if(cached&&Object.prototype.hasOwnProperty.call(cached,"number")){
+found.push({doc,pdfPage:i,printedNumber:cached.number,method:cached.method});
+cachedCount++;completed++;setProgress(completed/total*100);continue;
 }
-
-say("Vérification : " + doc.name + " · page " + i + " / " + doc.pdf.numPages);
-
-const result = await recognizePageNumber(doc,i);
-
-found.push({
-doc:doc,
-pdfPage:i,
-printedNumber:result.number,
-method:result.method
-});
-
-doc.detectedPages[i] = {
-number:result.number,
-method:result.method
-};
-
-if(result.method==="OCR") ocrCount++;
-else directCount++;
-
-saveDocumentCache(doc);
-
-completed++;
-setProgress(completed/total*100);
-
+say("Vérification : "+doc.name+" · page "+i+" / "+doc.pdf.numPages);
+const result=await recognizePageNumber(doc,i);
+found.push({doc,pdfPage:i,printedNumber:result.number,method:result.method});
+doc.detectedPages[i]={number:result.number,method:result.method};saveDocumentCache(doc);
+if(result.method==="OCR")ocrCount++;else directCount++;
+completed++;setProgress(completed/total*100);
 await new Promise(resolve=>setTimeout(resolve,0));
 }
 }
-
-const known = found
-.filter(item=>item.printedNumber!==null)
-.sort((a,b)=>
-a.printedNumber-b.printedNumber ||
-documents.indexOf(a.doc)-documents.indexOf(b.doc) ||
-a.pdfPage-b.pdfPage
-);
-
-const unknown = found
-.filter(item=>item.printedNumber===null)
-.sort((a,b)=>
-documents.indexOf(a.doc)-documents.indexOf(b.doc) ||
-a.pdfPage-b.pdfPage
-);
-
-order = [
-...known.map(item=>createPage(item.doc,item.pdfPage)),
-...unknown.map(item=>createPage(item.doc,item.pdfPage))
-];
-
-for(let i=0;i<known.length;i++) {
-order[i].printedNumber = known[i].printedNumber;
-}
-
-position = 0;
-
-await renderPage();
-
-say(
-"Terminé : " + known.length + " numéros reconnus, " +
-unknown.length + " pages à vérifier. " +
-cachedCount + " résultats réutilisés, " +
-directCount + " lectures directes et " +
-ocrCount + " analyses OCR."
-);
-
-console.table(found.map(item=>({
-document:item.doc.name,
-pagePDF:item.pdfPage,
-numeroImprime:item.printedNumber,
-methode:item.method
-})));
-
-} catch(error) {
-console.error(error);
-say("Erreur de vérification : " + error.message);
-
-} finally {
-sorting = false;
-$("sortBtn").disabled = false;
-$("resetSort").disabled = false;
-$("pdfInput").disabled = false;
-$("addPdfInput").disabled = false;
+const known=found.filter(item=>item.printedNumber!==null).sort((a,b)=>a.printedNumber-b.printedNumber||documents.indexOf(a.doc)-documents.indexOf(b.doc)||a.pdfPage-b.pdfPage);
+const unknown=found.filter(item=>item.printedNumber===null).sort((a,b)=>documents.indexOf(a.doc)-documents.indexOf(b.doc)||a.pdfPage-b.pdfPage);
+order=[...known.map(item=>createPage(item.doc,item.pdfPage)),...unknown.map(item=>createPage(item.doc,item.pdfPage))];
+for(let i=0;i<known.length;i++)order[i].printedNumber=known[i].printedNumber;
+position=0;await renderPage();
+say("Terminé : "+known.length+" numéros reconnus, "+unknown.length+" pages à vérifier. "+cachedCount+" résultats réutilisés, "+directCount+" lectures directes et "+ocrCount+" analyses OCR.");
+}catch(error){console.error(error);say("Erreur de vérification : "+error.message)}
+finally{
+sorting=false;
+$("sortBtn").disabled=$("resetSort").disabled=$("pdfInput").disabled=$("addPdfInput").disabled=false;
 }
 };
-
-/* RETOUR A L'ORDRE INITIAL DES PDF */
-
-$("resetSort").onclick = async()=>{
-if(!documents.length) return;
-
-order = [];
-
-for(const doc of documents) {
-for(let page=1;page<=doc.pdf.numPages;page++) {
-order.push(createPage(doc,page));
-}
-}
-
-position = 0;
-await renderPage();
-
-say("Ordre initial des PDF restauré.");
-setProgress(0);
+$("resetSort").onclick=async()=>{
+if(!documents.length)return;
+order=[];
+for(const doc of documents)for(let page=1;page<=doc.pdf.numPages;page++)order.push(createPage(doc,page));
+position=0;await renderPage();say("Ordre initial des PDF restauré.");setProgress(0);
 };
 
-/* EXPORT DES REPONSES */
-
-$("exportBtn").onclick = ()=>{
-if(!order.length) {
-say("Aucun document PDF chargé.");
-return;
-}
-
-const content = order.map((page,index)=>{
-const key = answerKey(page);
-const response = answers[key] || "";
-
-return "Page du cahier " + (index+1) +
-"\nDocument : " + page.doc.name +
-"\nPage PDF : " + page.pdfPage +
-(page.printedNumber ? "\nNuméro imprimé : " + page.printedNumber : "") +
-"\n\n" + response;
+/* EXPORT TXT */
+$("exportBtn").onclick=()=>{
+if(!order.length){say("Aucun document PDF chargé.");return}
+const content=order.map((page,index)=>{
+const response=readLocalAnswer(page);
+return "Page du cahier "+(index+1)+"\nDocument : "+page.doc.name+"\nPage PDF : "+page.pdfPage+
+(page.printedNumber?"\nNuméro imprimé : "+page.printedNumber:"")+"\n\n"+response;
 }).join("\n\n------------------------------\n\n");
-
-const blob = new Blob([content],{
-type:"text/plain;charset=utf-8"
-});
-
-const url = URL.createObjectURL(blob);
-const link = document.createElement("a");
-
-link.href = url;
-link.download = "mes-reponses-cahier.txt";
-link.click();
-
+const blob=new Blob([content],{type:"text/plain;charset=utf-8"});
+const url=URL.createObjectURL(blob),link=document.createElement("a");
+link.href=url;link.download="mes-reponses-cahier.txt";link.click();
 setTimeout(()=>URL.revokeObjectURL(url),1000);
 };
 
-/* DEMARRAGE */
-
-async function loadDefault() {
-try {
-const response = await fetch("./document.pdf");
-if(!response.ok) return;
-
-const data = new Uint8Array(await response.arrayBuffer());
-const task = pdfjsLib.getDocument({data:data});
-const loadedPdf = await task.promise;
-
-const fingerprint = loadedPdf.fingerprints
-? loadedPdf.fingerprints[0]
-: "document";
-
-const doc = {
-name:"document.pdf",
-pdf:loadedPdf,
-id:safeName("document_pdf") + "_" + safeName(String(fingerprint)),
-detectedPages:{}
-};
-
-loadDocumentCache(doc);
-documents.push(doc);
-
-for(let page=1;page<=loadedPdf.numPages;page++) {
-order.push(createPage(doc,page));
+/* STOCKAGE EN LIGNE : ESSAI DES DEUX NOMS DE COMPARTIMENT */
+async function storageUpload(path,bytes){
+let lastError;
+for(const bucket of PDF_BUCKETS){
+const result=await supabase.storage.from(bucket).upload(path,bytes,{contentType:"application/pdf",upsert:true});
+if(!result.error)return bucket;
+lastError=result.error;
+}
+throw lastError||new Error("Compartiment PDF introuvable.");
+}
+async function storageDownload(path){
+let lastError;
+for(const bucket of PDF_BUCKETS){
+const result=await supabase.storage.from(bucket).download(path);
+if(!result.error)return result.data;
+lastError=result.error;
+}
+throw lastError||new Error("PDF introuvable dans le stockage.");
 }
 
+/* AUTHENTIFICATION */
+function refreshAuthUI(){
+const logged=!!currentUser;
+$("topUser").textContent=logged?"◉　"+currentUser.email:"◉　Mode sans compte";
+$("logoutBtn").hidden=!logged;
+$("cloudSaveBtn").hidden=!logged;
+$("cloudLoadBtn").hidden=!logged;
+$("signupBtn").disabled=logged;
+$("loginBtn").disabled=logged;
+$("googleBtn").disabled=logged;
+}
+async function signup(){
+const email=$("email").value.trim(),password=$("password").value;
+if(!email||!password){authSay("Saisis ton adresse e-mail et un mot de passe.");return}
+if(password.length<6){authSay("Le mot de passe doit contenir au moins 6 caractères.");return}
+authSay("Création du compte…");
+const {data,error}=await supabase.auth.signUp({email,password});
+if(error){authSay("Erreur : "+error.message);return}
+if(data.session){currentUser=data.user;refreshAuthUI();authSay("Compte créé et connecté.")}
+else authSay("Compte créé. Consulte ta boîte e-mail pour confirmer ton adresse avant de te connecter.");
+}
+async function login(){
+const email=$("email").value.trim(),password=$("password").value;
+if(!email||!password){authSay("Saisis ton adresse e-mail et ton mot de passe.");return}
+authSay("Connexion…");
+const {data,error}=await supabase.auth.signInWithPassword({email,password});
+if(error){authSay("Connexion impossible : "+error.message);return}
+currentUser=data.user;refreshAuthUI();authSay("Connexion réussie. Tes cahiers en ligne sont disponibles.");
+await loadCloudDocuments();
+}
+async function googleLogin(){
+authSay("Ouverture de la connexion Google…");
+const {error}=await supabase.auth.signInWithOAuth({
+provider:"google",
+options:{redirectTo:window.location.href}
+});
+if(error)authSay("Connexion Google non configurée : "+error.message);
+}
+async function logout(){
+await supabase.auth.signOut();
+currentUser=null;
+const localDocs=documents.filter(doc=>!doc.cloudOnly);
+documents=localDocs;
+order=order.filter(page=>!page.doc.cloudOnly);
+answers={};position=0;
+refreshAuthUI();updateDocumentInfo();
+if(order.length)await renderPage();
+authSay("Déconnexion effectuée. Les PDF importés sur cet appareil restent disponibles.");
+}
+$("signupBtn").onclick=signup;
+$("loginBtn").onclick=login;
+$("googleBtn").onclick=googleLogin;
+$("logoutBtn").onclick=logout;
+
+/* SAUVEGARDE CLOUD */
+async function saveCloud(){
+if(!currentUser){authSay("Connecte-toi d'abord.");return}
+if(!documents.length){authSay("Importe d'abord un PDF.");return}
+$("cloudSaveBtn").disabled=true;
+try{
+let savedDocs=0,savedAnswers=0;
+for(const doc of documents){
+if(doc.cloudOnly)continue;
+if(!doc.bytes)throw new Error("Le PDF "+doc.name+" n'est plus disponible en mémoire. Réimporte-le avant de le sauvegarder.");
+if(!doc.cloudId){
+doc.cloudId=crypto.randomUUID();
+doc.storagePath=currentUser.id+"/"+doc.cloudId+".pdf";
+}
+const path=doc.storagePath||currentUser.id+"/"+doc.cloudId+".pdf";
+const bucket=await storageUpload(path,doc.bytes);
+const {error:dbError}=await supabase.from("documents").upsert({
+id:doc.cloudId,user_id:currentUser.id,title:doc.name,storage_path:path
+},{onConflict:"id"});
+if(dbError)throw dbError;
+doc.storagePath=path;doc.cloudBucket=bucket;savedDocs++;
+for(let page=1;page<=doc.pdf.numPages;page++){
+const key=answerKey({doc,pdfPage:page});
+const answer=readLocalAnswer({doc,pdfPage:page});
+if(!answer.trim())continue;
+const {error:answerError}=await supabase.from("answers").upsert({
+user_id:currentUser.id,document_id:doc.cloudId,page_index:page,answer:answer
+},{onConflict:"document_id,page_index"});
+if(answerError)throw answerError;
+savedAnswers++;
+}
+}
+authSay("Sauvegarde terminée : "+savedDocs+" PDF et "+savedAnswers+" réponses envoyés dans ton espace.");
+}catch(error){console.error(error);authSay("Erreur de sauvegarde : "+error.message)}
+finally{$("cloudSaveBtn").disabled=false}
+}
+$("cloudSaveBtn").onclick=saveCloud;
+
+/* RÉCUPÉRATION DES CAHIERS */
+async function loadCloudDocuments(){
+if(!currentUser)return;
+authSay("Recherche de tes cahiers en ligne…");
+try{
+const {data:rows,error}=await supabase.from("documents").select("*").order("created_at",{ascending:true});
+if(error)throw error;
+let added=0;
+for(const row of rows||[]){
+if(documents.some(doc=>doc.cloudId===row.id))continue;
+const blob=await storageDownload(row.storage_path);
+const bytes=new Uint8Array(await blob.arrayBuffer());
+const task=pdfjsLib.getDocument({data:bytes});
+const pdf=await task.promise;
+const doc={name:row.title,pdf,bytes,id:"cloud_"+row.id,cloudId:row.id,storagePath:row.storage_path,cloudOnly:true,detectedPages:{}};
+loadDocumentCache(doc);documents.push(doc);
+for(let page=1;page<=pdf.numPages;page++)order.push(createPage(doc,page));
+const {data:answerRows,error:answerError}=await supabase.from("answers").select("page_index,answer").eq("document_id",row.id);
+if(answerError)throw answerError;
+for(const item of answerRows||[]){
+const key=answerKey({doc,pdfPage:item.page_index});
+answers[key]=item.answer||"";
+try{localStorage.setItem(key,answers[key])}catch(e){}
+}
+added++;
+}
 updateDocumentInfo();
-say(loadedPdf.numPages + " pages chargées. Le lecteur est prêt.");
+if(order.length){position=0;await renderPage()}
+authSay(added?added+" cahier(s) récupéré(s) depuis ton espace en ligne.":"Aucun nouveau cahier en ligne à récupérer.");
+}catch(error){console.error(error);authSay("Erreur de récupération : "+error.message)}
+}
+$("cloudLoadBtn").onclick=loadCloudDocuments;
+
+/* SESSION AU DÉMARRAGE */
+async function initAuth(){
+const {data,error}=await supabase.auth.getSession();
+if(error){authSay("Impossible de vérifier la session : "+error.message);return}
+currentUser=data.session?.user||null;
+refreshAuthUI();
+if(currentUser){
+authSay("Session retrouvée. Chargement de tes cahiers…");
+await loadCloudDocuments();
+}
+}
+supabase.auth.onAuthStateChange((event,session)=>{
+if(event==="SIGNED_IN"){
+currentUser=session?.user||null;
+refreshAuthUI();
+}
+if(event==="SIGNED_OUT"){
+currentUser=null;refreshAuthUI();
+}
+});
+
+/* PDF PAR DÉFAUT */
+async function loadDefault(){
+try{
+const response=await fetch("./document.pdf");
+if(!response.ok)return;
+const data=new Uint8Array(await response.arrayBuffer());
+const task=pdfjsLib.getDocument({data});
+const loadedPdf=await task.promise;
+const fingerprint=loadedPdf.fingerprints?loadedPdf.fingerprints[0]:"document";
+const doc={name:"document.pdf",pdf:loadedPdf,bytes:data,id:safeName("document_pdf")+"_"+safeName(String(fingerprint)),detectedPages:{},cloudId:null,cloudOnly:false};
+loadDocumentCache(doc);documents.push(doc);
+for(let page=1;page<=loadedPdf.numPages;page++)order.push(createPage(doc,page));
+updateDocumentInfo();
+say(loadedPdf.numPages+" pages chargées. Le lecteur est prêt.");
 await renderPage();
-
-} catch(error) {
-say("Importe un ou plusieurs PDF avec les boutons prévus.");
+}catch(error){say("Importe un ou plusieurs PDF avec les boutons prévus.")}
 }
-}
-
-window.addEventListener("load",loadDefault);
+window.addEventListener("load",async()=>{
+await loadDefault();
+await initAuth();
+});
 </script>
 </body>
 </html>
