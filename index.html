@@ -747,4 +747,115 @@ ocrCount + " analyses OCR."
 console.table(found.map(item=>({
 document:item.doc.name,
 pagePDF:item.pdfPage,
-numeroImprime:i
+numeroImprime:item.printedNumber,
+methode:item.method
+})));
+
+} catch(error) {
+console.error(error);
+say("Erreur de vérification : " + error.message);
+
+} finally {
+sorting = false;
+$("sortBtn").disabled = false;
+$("resetSort").disabled = false;
+$("pdfInput").disabled = false;
+$("addPdfInput").disabled = false;
+}
+};
+
+/* RETOUR A L'ORDRE INITIAL DES PDF */
+
+$("resetSort").onclick = async()=>{
+if(!documents.length) return;
+
+order = [];
+
+for(const doc of documents) {
+for(let page=1;page<=doc.pdf.numPages;page++) {
+order.push(createPage(doc,page));
+}
+}
+
+position = 0;
+await renderPage();
+
+say("Ordre initial des PDF restauré.");
+setProgress(0);
+};
+
+/* EXPORT DES REPONSES */
+
+$("exportBtn").onclick = ()=>{
+if(!order.length) {
+say("Aucun document PDF chargé.");
+return;
+}
+
+const content = order.map((page,index)=>{
+const key = answerKey(page);
+const response = answers[key] || "";
+
+return "Page du cahier " + (index+1) +
+"\nDocument : " + page.doc.name +
+"\nPage PDF : " + page.pdfPage +
+(page.printedNumber ? "\nNuméro imprimé : " + page.printedNumber : "") +
+"\n\n" + response;
+}).join("\n\n------------------------------\n\n");
+
+const blob = new Blob([content],{
+type:"text/plain;charset=utf-8"
+});
+
+const url = URL.createObjectURL(blob);
+const link = document.createElement("a");
+
+link.href = url;
+link.download = "mes-reponses-cahier.txt";
+link.click();
+
+setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+
+/* DEMARRAGE */
+
+async function loadDefault() {
+try {
+const response = await fetch("./document.pdf");
+if(!response.ok) return;
+
+const data = new Uint8Array(await response.arrayBuffer());
+const task = pdfjsLib.getDocument({data:data});
+const loadedPdf = await task.promise;
+
+const fingerprint = loadedPdf.fingerprints
+? loadedPdf.fingerprints[0]
+: "document";
+
+const doc = {
+name:"document.pdf",
+pdf:loadedPdf,
+id:safeName("document_pdf") + "_" + safeName(String(fingerprint)),
+detectedPages:{}
+};
+
+loadDocumentCache(doc);
+documents.push(doc);
+
+for(let page=1;page<=loadedPdf.numPages;page++) {
+order.push(createPage(doc,page));
+}
+
+updateDocumentInfo();
+say(loadedPdf.numPages + " pages chargées. Le lecteur est prêt.");
+await renderPage();
+
+} catch(error) {
+say("Importe un ou plusieurs PDF avec les boutons prévus.");
+}
+}
+
+window.addEventListener("load",loadDefault);
+</script>
+</body>
+</html>
