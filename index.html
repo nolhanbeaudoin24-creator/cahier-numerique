@@ -40,6 +40,7 @@ main{min-width:0}
 .tools button:disabled{opacity:.55;cursor:wait}
 .tools input{display:none}
 .status{font-size:13px;color:#50627d;margin:6px 0 14px;min-height:18px;line-height:1.5}
+.file-list{font-size:12px;color:#536783;margin:5px 0 12px;line-height:1.6}
 .progress-track{height:7px;background:#d9e2f1;border-radius:20px;overflow:hidden;margin:7px 0 14px}
 .progress-track div{height:100%;width:0;background:var(--blue);transition:width .15s}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px}
@@ -102,7 +103,7 @@ nav button{text-align:center;padding:10px 4px;font-size:13px}
 <div class="brand">
 <div class="book">▤</div>
 <h1>Cahier<br>numérique</h1>
-<p>Mes exercices – 95 pages</p>
+<p id="sidebarInfo">Mes exercices</p>
 </div>
 <nav>
 <button class="active">⌂　Accueil</button>
@@ -123,21 +124,25 @@ nav button{text-align:center;padding:10px 4px;font-size:13px}
 <div class="content">
 <section class="filebar">
 <div class="fileicon">▤</div>
-<div class="filetitle" id="filename">Mon document : document.pdf</div>
+<div class="filetitle" id="filename">Mon cahier : aucun PDF</div>
 <span class="filecheck" id="fileStatus">⏳</span>
 <span class="pill" id="totalPill">0 pages</span>
 <span id="topCounter">Page 0 / 0</span>
 </section>
 
 <div class="tools">
-<label>Importer le PDF
-<input type="file" id="pdfInput" accept="application/pdf">
+<label>Importer plusieurs PDF
+<input type="file" id="pdfInput" accept="application/pdf,.pdf" multiple>
+</label>
+<label>Ajouter un PDF
+<input type="file" id="addPdfInput" accept="application/pdf,.pdf" multiple>
 </label>
 <button class="primary" id="sortBtn">Vérifier et classer les pages</button>
-<button id="resetSort">Ordre du PDF</button>
+<button id="resetSort">Ordre des PDF</button>
 </div>
 
-<div class="status" id="status">Chargement du document…</div>
+<div class="file-list" id="fileList">Aucun document importé.</div>
+<div class="status" id="status">Importe un ou plusieurs PDF pour commencer.</div>
 <div class="progress-track"><div id="ocrProgress"></div></div>
 
 <section class="layout">
@@ -163,8 +168,8 @@ nav button{text-align:center;padding:10px 4px;font-size:13px}
 <aside class="answer">
 <h2>✎　Ma réponse</h2>
 <label for="answer">Écris ta réponse directement au clavier :</label>
-<textarea id="answer" placeholder="Écris ta réponse ici…"></textarea>
-<div class="saved" id="saved">✓ Réponse enregistrée automatiquement</div>
+<textarea id="answer" placeholder="Écris ta réponse ici…" disabled></textarea>
+<div class="saved" id="saved">Les réponses seront enregistrées automatiquement.</div>
 </aside>
 </section>
 
@@ -195,14 +200,12 @@ pdfjsLib.GlobalWorkerOptions.workerSrc =
 
 const $ = id => document.getElementById(id);
 
-let pdf = null;
+let documents = [];
 let order = [];
 let position = 0;
 let zoom = 1;
 let renderTask = null;
 let answers = {};
-let docKey = "cahier-document";
-let detectedPages = {};
 let worker = null;
 let ocrLoading = null;
 let sorting = false;
@@ -211,7 +214,7 @@ let renderVersion = 0;
 const canvas = $("pageCanvas");
 const ctx = canvas.getContext("2d");
 
-/* UTILITAIRES */
+/* OUTILS */
 
 function say(message) {
 $("status").textContent = message;
@@ -222,53 +225,69 @@ $("ocrProgress").style.width =
 Math.max(0,Math.min(100,value)) + "%";
 }
 
+function safeName(name) {
+return name.replace(/[^a-z0-9]/gi,"_").slice(0,80);
+}
+
 function answerKey(page) {
-return docKey + "_answer_" + page;
+return "cahier_multi_answer_" + page.doc.id + "_" + page.pdfPage;
 }
 
-function cacheKey() {
-const fingerprint = pdf && pdf.fingerprints
-? pdf.fingerprints[0]
-: pdf.numPages;
-
-return docKey + "_numbers_" + fingerprint;
+function cacheKey(doc) {
+return "cahier_multi_numbers_" + doc.id;
 }
 
-function loadCache() {
+function loadDocumentCache(doc) {
 try {
-detectedPages = JSON.parse(
-localStorage.getItem(cacheKey()) || "{}"
+doc.detectedPages = JSON.parse(
+localStorage.getItem(cacheKey(doc)) || "{}"
 );
 } catch(error) {
-detectedPages = {};
+doc.detectedPages = {};
 }
 }
 
-function saveCache() {
+function saveDocumentCache(doc) {
 try {
-localStorage.setItem(cacheKey(),JSON.stringify(detectedPages));
+localStorage.setItem(
+cacheKey(doc),
+JSON.stringify(doc.detectedPages)
+);
 } catch(error) {
 console.warn("Cache indisponible",error);
 }
 }
 
+function createPage(doc,pdfPage) {
+return {
+doc:doc,
+pdfPage:pdfPage,
+printedNumber:null,
+method:null
+};
+}
+
 /* PROGRESSION */
 
 function updateProgress() {
+const total = order.length;
 const done = Object.values(answers)
 .filter(v => v && v.trim()).length;
 
-const total = order.length;
 const percent = total ? Math.round(done/total*100) : 0;
 
-$("doneText").textContent = done + " / " + total + " pages complétées";
+$("doneText").textContent =
+done + " / " + total + " pages complétées";
+
 $("barFill").style.width = percent + "%";
 $("percent").textContent = percent + " %";
 }
 
 function loadAnswer() {
 const page = order[position];
-$("answer").value = page ? answers[page] || "" : "";
+
+$("answer").value = page ? answers[answerKey(page)] || "" : "";
+$("answer").disabled = !page;
 }
 
 function updateUI() {
@@ -287,19 +306,44 @@ loadAnswer();
 updateProgress();
 }
 
-/* LECTEUR PDF */
+function updateDocumentInfo() {
+const totalPages = order.length;
+
+$("sidebarInfo").textContent =
+documents.length + " PDF · " + totalPages + " pages";
+
+$("filename").textContent = documents.length
+? documents.length + " document(s) dans le cahier"
+: "Mon cahier : aucun PDF";
+
+$("fileStatus").textContent = documents.length ? "✓" : "⏳";
+
+$("fileList").textContent = documents.length
+? documents.map((doc,i)=>
+(i+1) + ". " + doc.name + " (" + doc.pdf.numPages + " pages)"
+).join(" · ")
+: "Aucun document importé.";
+
+updateUI();
+}
+
+/* LECTEUR */
 
 async function renderPage() {
-if (!pdf || !order.length) return;
+if (!order.length) {
+canvas.width = 0;
+canvas.height = 0;
+updateUI();
+return;
+}
 
 const version = ++renderVersion;
-
-if (renderTask) {
+if(renderTask) {
 try { renderTask.cancel(); } catch(error) {}
 }
 
-const pageNumber = order[position];
-const page = await pdf.getPage(pageNumber);
+const current = order[position];
+const page = await current.doc.pdf.getPage(current.pdfPage);
 
 if(version !== renderVersion) return;
 
@@ -313,7 +357,7 @@ canvas.height = Math.round(viewport.height);
 
 renderTask = page.render({
 canvasContext:ctx,
-viewport
+viewport:viewport
 });
 
 try {
@@ -325,79 +369,94 @@ if(error.name !== "RenderingCancelledException") throw error;
 if(version === renderVersion) updateUI();
 }
 
-/* CHARGEMENT */
+/* IMPORTATION DE PLUSIEURS PDF */
 
-async function loadPdf(data,name) {
-try {
-say("Ouverture du PDF…");
+async function importFiles(fileList,replace) {
+const files = Array.from(fileList || [])
+.filter(file =>
+file.type === "application/pdf" ||
+file.name.toLowerCase().endsWith(".pdf")
+);
 
-const oldPdf = pdf;
-pdf = null;
-
-if(oldPdf) {
-try { await oldPdf.destroy(); } catch(error) {}
+if(!files.length) {
+say("Sélectionne au moins un fichier PDF.");
+return;
 }
 
-const task = pdfjsLib.getDocument({data});
-pdf = await task.promise;
-
-order = Array.from({length:pdf.numPages},(_,i)=>i+1);
-position = 0;
-zoom = 1;
+if(replace) {
+documents = [];
+order = [];
 answers = {};
-
-docKey = "cahier-" + name.replace(/[^a-z0-9]/gi,"_");
-
-for(let i=1;i<=pdf.numPages;i++) {
-const saved = localStorage.getItem(answerKey(i));
-if(saved !== null) answers[i] = saved;
+position = 0;
 }
 
-loadCache();
+say("Importation de " + files.length + " PDF…");
 
-$("filename").textContent = "Mon document : " + name;
-$("fileStatus").textContent = "✓";
+let imported = 0;
 
-setProgress(0);
-say(pdf.numPages + " pages chargées. Le lecteur est prêt.");
+for(const file of files) {
+try {
+say("Chargement de " + file.name + "…");
 
-await renderPage();
+const data = new Uint8Array(await file.arrayBuffer());
+const task = pdfjsLib.getDocument({data:data});
+const loadedPdf = await task.promise;
+
+const fingerprint = loadedPdf.fingerprints
+? loadedPdf.fingerprints[0]
+: String(Date.now());
+
+const doc = {
+name:file.name,
+pdf:loadedPdf,
+id:safeName(file.name) + "_" + safeName(String(fingerprint)),
+detectedPages:{}
+};
+
+loadDocumentCache(doc);
+documents.push(doc);
+
+for(let page=1;page<=loadedPdf.numPages;page++) {
+order.push(createPage(doc,page));
+}
+
+imported++;
 
 } catch(error) {
 console.error(error);
-say("Impossible d'ouvrir le PDF : " + error.message);
+say("Impossible de charger " + file.name + " : " + error.message);
 }
+}
+
+position = 0;
+zoom = 1;
+
+updateDocumentInfo();
+setProgress(0);
+
+if(imported) {
+say(imported + " PDF importé(s). " + order.length + " pages au total.");
+await renderPage();
+} else {
+say("Aucun PDF n'a pu être importé.");
+}
+
 }
 
 $("pdfInput").addEventListener("change",async event=>{
-const file = event.target.files[0];
-if(!file) return;
-
-try {
-const data = new Uint8Array(await file.arrayBuffer());
-await loadPdf(data,file.name);
-} catch(error) {
-say("Erreur d'importation : " + error.message);
-}
+await importFiles(event.target.files,true);
+event.target.value = "";
 });
 
-async function loadDefault() {
-try {
-const response = await fetch("./document.pdf");
-if(!response.ok) throw new Error("Document absent");
-
-const data = new Uint8Array(await response.arrayBuffer());
-await loadPdf(data,"document.pdf");
-
-} catch(error) {
-say("Importe ton PDF avec le bouton prévu.");
-}
-}
+$("addPdfInput").addEventListener("change",async event=>{
+await importFiles(event.target.files,false);
+event.target.value = "";
+});
 
 /* NAVIGATION */
 
 async function movePage(direction) {
-if(!pdf) return;
+if(!order.length) return;
 
 position = Math.max(0,Math.min(order.length-1,position+direction));
 await renderPage();
@@ -421,16 +480,17 @@ zoom = 1;
 renderPage();
 };
 
-/* REPONSES */
+/* REPONSES AUTOMATIQUES */
 
 $("answer").addEventListener("input",()=>{
 const page = order[position];
 if(!page) return;
 
-answers[page] = $("answer").value;
+const key = answerKey(page);
+answers[key] = $("answer").value;
 
 try {
-localStorage.setItem(answerKey(page),answers[page]);
+localStorage.setItem(key,answers[key]);
 $("saved").textContent = "✓ Réponse enregistrée automatiquement";
 } catch(error) {
 $("saved").textContent = "Sauvegarde impossible : stockage plein.";
@@ -439,7 +499,7 @@ $("saved").textContent = "Sauvegarde impossible : stockage plein.";
 updateProgress();
 });
 
-/* CHARGEMENT OCR UNIQUEMENT SI NECESSAIRE */
+/* OCR A LA DEMANDE */
 
 function loadOCRScript() {
 if(worker) return Promise.resolve(worker);
@@ -475,7 +535,7 @@ throw error;
 return ocrLoading;
 }
 
-/* LECTURE DIRECTE DU TEXTE PDF */
+/* RECONNAISSANCE DU NUMERO DANS LE TEXTE PDF */
 
 async function readNumberFromText(page) {
 try {
@@ -502,7 +562,7 @@ const matches = item.str.match(/\b\d{1,3}\b/g) || [];
 for(const match of matches) {
 const number = Number(match);
 if(number>=1 && number<=300) {
-candidates.push({number,y});
+candidates.push({number:number,y:y});
 }
 }
 }
@@ -530,7 +590,7 @@ source.height = Math.round(viewport.height);
 
 await page.render({
 canvasContext:source.getContext("2d"),
-viewport
+viewport:viewport
 }).promise;
 
 const w = source.width;
@@ -558,29 +618,27 @@ const numbers = matches.map(Number).filter(n=>n>=1 && n<=300);
 return numbers.length ? numbers[numbers.length-1] : null;
 }
 
-/* VERIFICATION INTELLIGENTE */
+/* VERIFICATION D'UNE PAGE */
 
-async function recognizePageNumber(pageNumber) {
-const page = await pdf.getPage(pageNumber);
+async function recognizePageNumber(doc,pageNumber) {
+const page = await doc.pdf.getPage(pageNumber);
 
-/* Etape 1 : texte intégré au PDF */
 const direct = await readNumberFromText(page);
 
 if(direct !== null) {
 return {number:direct,method:"texte PDF"};
 }
 
-/* Etape 2 : OCR seulement si nécessaire */
 const scanned = await readNumberWithOCR(page);
 
 return {number:scanned,method:"OCR"};
 }
 
-/* CLASSEMENT RAPIDE AVEC CACHE */
+/* CLASSEMENT DE TOUS LES PDF ENSEMBLE */
 
 $("sortBtn").onclick = async()=>{
-if(!pdf) {
-say("Importe d'abord ton document PDF.");
+if(!documents.length || !order.length) {
+say("Importe d'abord un ou plusieurs PDF.");
 return;
 }
 
@@ -589,10 +647,12 @@ if(sorting) return;
 sorting = true;
 $("sortBtn").disabled = true;
 $("resetSort").disabled = true;
+$("pdfInput").disabled = true;
+$("addPdfInput").disabled = true;
 
 try {
 const found = [];
-const total = pdf.numPages;
+const total = order.length;
 
 let cachedCount = 0;
 let directCount = 0;
@@ -600,33 +660,38 @@ let ocrCount = 0;
 
 setProgress(0);
 
-for(let i=1;i<=total;i++) {
-const cached = detectedPages[i];
+let completed = 0;
 
-/* Même une absence de numéro est mémorisée */
+for(const doc of documents) {
+for(let i=1;i<=doc.pdf.numPages;i++) {
+const cached = doc.detectedPages[i];
+
 if(cached && Object.prototype.hasOwnProperty.call(cached,"number")) {
 found.push({
+doc:doc,
 pdfPage:i,
 printedNumber:cached.number,
 method:cached.method
 });
 
 cachedCount++;
-setProgress(i/total*100);
+completed++;
+setProgress(completed/total*100);
 continue;
 }
 
-say("Vérification rapide : page "+i+" / "+total);
+say("Vérification : " + doc.name + " · page " + i + " / " + doc.pdf.numPages);
 
-const result = await recognizePageNumber(i);
+const result = await recognizePageNumber(doc,i);
 
 found.push({
+doc:doc,
 pdfPage:i,
 printedNumber:result.number,
 method:result.method
 });
 
-detectedPages[i] = {
+doc.detectedPages[i] = {
 number:result.number,
 method:result.method
 };
@@ -634,99 +699,52 @@ method:result.method
 if(result.method==="OCR") ocrCount++;
 else directCount++;
 
-/* Sauvegarde après chaque page */
-saveCache();
-setProgress(i/total*100);
+saveDocumentCache(doc);
 
-/* Permet à l'écran de se rafraîchir */
+completed++;
+setProgress(completed/total*100);
+
 await new Promise(resolve=>setTimeout(resolve,0));
 }
+}
 
-/* Classement */
 const known = found
 .filter(item=>item.printedNumber!==null)
 .sort((a,b)=>
 a.printedNumber-b.printedNumber ||
+documents.indexOf(a.doc)-documents.indexOf(b.doc) ||
 a.pdfPage-b.pdfPage
 );
 
 const unknown = found
 .filter(item=>item.printedNumber===null)
-.sort((a,b)=>a.pdfPage-b.pdfPage);
+.sort((a,b)=>
+documents.indexOf(a.doc)-documents.indexOf(b.doc) ||
+a.pdfPage-b.pdfPage
+);
 
 order = [
-...known.map(item=>item.pdfPage),
-...unknown.map(item=>item.pdfPage)
+...known.map(item=>createPage(item.doc,item.pdfPage)),
+...unknown.map(item=>createPage(item.doc,item.pdfPage))
 ];
 
+for(let i=0;i<known.length;i++) {
+order[i].printedNumber = known[i].printedNumber;
+}
+
 position = 0;
+
 await renderPage();
 
 say(
-"Terminé : "+known.length+" numéros reconnus, "+
-unknown.length+" pages à vérifier. "+
-cachedCount+" résultats réutilisés, "+
-directCount+" lectures directes et "+
-ocrCount+" analyses OCR."
+"Terminé : " + known.length + " numéros reconnus, " +
+unknown.length + " pages à vérifier. " +
+cachedCount + " résultats réutilisés, " +
+directCount + " lectures directes et " +
+ocrCount + " analyses OCR."
 );
 
-console.table(found);
-
-} catch(error) {
-console.error(error);
-say("Erreur de vérification : "+error.message);
-
-} finally {
-sorting = false;
-$("sortBtn").disabled = false;
-$("resetSort").disabled = false;
-}
-};
-
-/* RETOUR ORDRE ORIGINAL */
-
-$("resetSort").onclick = async()=>{
-if(!pdf) return;
-
-order = Array.from({length:pdf.numPages},(_,i)=>i+1);
-position = 0;
-
-await renderPage();
-
-say("Ordre initial du PDF restauré.");
-setProgress(0);
-};
-
-/* EXPORT */
-
-$("exportBtn").onclick = ()=>{
-if(!pdf) {
-say("Aucun document PDF chargé.");
-return;
-}
-
-const content = order.map(page=>
-"Page PDF "+page+"\n"+(answers[page]||"")
-).join("\n\n------------------------------\n\n");
-
-const blob = new Blob([content],{
-type:"text/plain;charset=utf-8"
-});
-
-const url = URL.createObjectURL(blob);
-const link = document.createElement("a");
-
-link.href = url;
-link.download = "mes-reponses-cahier.txt";
-link.click();
-
-setTimeout(()=>URL.revokeObjectURL(url),1000);
-};
-
-/* DEMARRAGE */
-
-window.addEventListener("load",loadDefault);
-
-</script>
-</body>
-</html>
+console.table(found.map(item=>({
+document:item.doc.name,
+pagePDF:item.pdfPage,
+numeroImprime:i
