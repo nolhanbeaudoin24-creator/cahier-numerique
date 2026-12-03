@@ -1,4 +1,5 @@
 
+
 <!doctype html>
 <html lang="fr">
 <head>
@@ -6,20 +7,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#142d4e">
 <title>Cahier numérique – Campus Pro</title>
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
-
 <style>
-:root{
- --navy:#142d4e;--blue:#3979b9;--red:#d94343;
- --ink:#1d2b3a;--muted:#718096;--bg:#f3f6fa;
- --line:#e4eaf1;--white:#fff;
-}
+:root{--navy:#142d4e;--blue:#3979b9;--red:#d94343;--ink:#1d2b3a;--muted:#718096;--bg:#f3f6fa;--line:#e4eaf1}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
-button,input,textarea,select{font:inherit}
-button{cursor:pointer}
+button,input,textarea,select{font:inherit}button{cursor:pointer}
 .app{min-height:100vh;display:grid;grid-template-columns:235px minmax(0,1fr)}
 .sidebar{background:var(--navy);color:white;padding:22px 15px;display:flex;flex-direction:column;min-height:100vh}
 .brand{display:flex;align-items:center;gap:12px;padding:0 9px 24px}
@@ -42,8 +36,7 @@ h1{font-size:clamp(23px,3vw,30px);margin:4px 0;color:var(--navy)}
 .danger{border:1px solid #f1d2d2;background:#fff7f7;color:#b33a3a;border-radius:9px;padding:8px 11px}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:20px}
 .stat,.panel,.page-content{background:white;border:1px solid var(--line);border-radius:15px;box-shadow:0 4px 16px #142d4e08}
-.stat{padding:16px}.stat small{color:var(--muted)}
-.stat strong{display:block;color:var(--navy);font-size:26px;margin-top:7px}
+.stat{padding:16px}.stat small{color:var(--muted)}.stat strong{display:block;color:var(--navy);font-size:26px;margin-top:7px}
 .workspace{display:grid;grid-template-columns:minmax(260px,.8fr) minmax(0,1.2fr);gap:16px}
 .panel{min-width:0;overflow:hidden}
 .panel-head{padding:16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;align-items:center}
@@ -74,7 +67,7 @@ h1{font-size:clamp(23px,3vw,30px);margin:4px 0;color:var(--navy)}
 .page-list{display:grid;gap:9px;margin-top:14px}
 .item-card{border:1px solid var(--line);border-radius:10px;padding:13px;display:flex;justify-content:space-between;gap:10px;align-items:center}
 .item-card small{display:block;color:var(--muted)}
-.item-actions{display:flex;gap:6px}
+.item-actions{display:flex;gap:6px;flex-wrap:wrap}
 .progress-track{height:10px;background:#e9eff5;border-radius:20px;overflow:hidden;margin:12px 0}
 .progress-fill{height:100%;background:var(--blue)}
 .calendar-toolbar{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
@@ -90,9 +83,9 @@ h1{font-size:clamp(23px,3vw,30px);margin:4px 0;color:var(--navy)}
 .calendar-form{display:grid;gap:8px}
 .calendar-event{padding:9px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px}
 .calendar-event small{display:block;color:var(--muted)}
-.pdf-toolbar{display:flex;gap:7px;flex-wrap:wrap;padding:10px;background:white;border-bottom:1px solid var(--line);align-items:center}
+.pdf-toolbar{display:flex;gap:7px;flex-wrap:wrap;padding:10px;background:white;border-bottom:1px solid var(--line);align-items:center;position:sticky;top:0;z-index:3}
 .pdf-toolbar button.active{background:#dceafa;border-color:var(--blue);color:#174f86}
-.pdf-stage{display:flex;justify-content:center;align-items:flex-start;padding:15px;overflow:auto}
+.pdf-stage{display:flex;justify-content:center;align-items:flex-start;padding:12px;overflow:auto;min-width:0}
 .pdf-page{position:relative;background:white;box-shadow:0 2px 12px #142d4e25;margin-bottom:18px;flex:none}
 .pdf-page canvas{display:block;width:100%;height:100%}
 .annotation-layer{position:absolute;inset:0;touch-action:none;overflow:hidden}
@@ -101,17 +94,18 @@ h1{font-size:clamp(23px,3vw,30px);margin:4px 0;color:var(--navy)}
 .annotation.text:hover,.annotation.text.selected{border-color:var(--blue)}
 .annotation.highlight{background:#ffe66b80;border:1px solid #e8bd35;cursor:move}
 .annotation.selected{outline:2px solid var(--blue)}
-.annotation-help{font-size:12px;color:var(--muted)}
+.annotation-help{font-size:12px;color:var(--muted);padding:8px 10px}
 .guide-intro{background:#edf4fb;border:1px solid #d5e5f5;border-radius:12px;padding:18px;margin-bottom:18px}
 .guide-intro h2{color:var(--navy);margin:0 0 7px}
 .guide-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
 .guide-card{border:1px solid var(--line);border-radius:12px;padding:16px;background:#fff}
 .guide-card h3{margin:0 0 9px;color:var(--navy);font-size:16px}
-.guide-card p{color:var(--muted);font-size:13px;margin:6px 0}
+.guide-card p,.guide-card li{color:var(--muted);font-size:13px}
 .guide-card ol,.guide-card ul{padding-left:20px;margin:8px 0}
-.guide-card li{margin:6px 0;font-size:13px}
-.guide-warning{background:#fff8e9;border:1px solid #f2dfb6;color:#74551d;padding:14px;border-radius:10px;margin-top:16px;font-size:13px}
-.guide-tip{background:#edf7f0;border:1px solid #d3ead9;color:#285d39;padding:14px;border-radius:10px;margin-top:12px;font-size:13px}
+.guide-card li{margin:6px 0}
+.guide-warning,.guide-tip{padding:14px;border-radius:10px;margin-top:16px;font-size:13px}
+.guide-warning{background:#fff8e9;border:1px solid #f2dfb6;color:#74551d}
+.guide-tip{background:#edf7f0;border:1px solid #d3ead9;color:#285d39}
 @media(max-width:1000px){.app{grid-template-columns:205px 1fr}.workspace{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:700px){
  .app{display:block}.sidebar{min-height:0;padding:12px}.brand{padding-bottom:10px}
@@ -124,7 +118,6 @@ h1{font-size:clamp(23px,3vw,30px);margin:4px 0;color:var(--navy)}
 }
 </style>
 </head>
-
 <body>
 <div class="app">
 <aside class="sidebar">
@@ -145,7 +138,6 @@ h1{font-size:clamp(23px,3vw,30px);margin:4px 0;color:var(--navy)}
  </nav>
  <div class="profile"><div class="avatar">N</div><div><strong>Nolhan</strong><small>Mon espace personnel</small></div></div>
 </aside>
-
 <main class="main">
  <div id="homePage">
   <header class="topbar">
@@ -156,21 +148,18 @@ h1{font-size:clamp(23px,3vw,30px);margin:4px 0;color:var(--navy)}
     <input id="fileInput" type="file" hidden multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.png,.jpg,.jpeg">
    </div>
   </header>
-
   <section class="stats">
    <article class="stat">Mes documents<strong id="statDocs">0</strong><small>Documents enregistrés</small></article>
    <article class="stat">Formats disponibles<strong>4+</strong><small>PDF, Word, Excel, PowerPoint</small></article>
    <article class="stat">Progression<strong id="statProgress">0%</strong><small>Objectifs terminés</small></article>
    <article class="stat">Objectif<strong>Réussir</strong><small>Un pas après l'autre</small></article>
   </section>
-
   <section class="workspace">
    <article class="panel">
     <div class="panel-head"><div><h2>Mes documents</h2><div class="sub">Fichiers originaux</div></div><button class="tool-btn" id="importList">＋ Ajouter</button></div>
     <input class="search" id="searchInput" placeholder="Rechercher un document…">
     <div class="doc-list" id="docList"><div class="empty">Chargement…</div></div>
    </article>
-
    <article class="panel viewer">
     <div class="panel-head"><div><h2 id="viewerTitle">Aperçu du document</h2><div class="sub" id="viewerSub">Sélectionne un PDF</div></div>
      <div class="viewer-tools"><button class="tool-btn" id="openOriginal" disabled>Ouvrir</button><button class="tool-btn" id="downloadOriginal" disabled>↓ Original</button></div>
@@ -188,400 +177,247 @@ h1{font-size:clamp(23px,3vw,30px);margin:4px 0;color:var(--navy)}
 
 <script>
 "use strict";
-
-const DB_NAME="CahierNumeriqueDB";
-const DB_VERSION=2;
+const DB_NAME="CahierNumeriqueDB",DB_VERSION=2;
 const STORES=["documents","answers","settings","highlights"];
 const WORK_KEY="cahier_numerique_workspace_v1";
 const ANNOTATION_KEY="campuspro_pdf_annotations_v1";
-
-let db=null,documents=[],selected=null;
-let pdfDocument=null,pdfPageNumber=1,pdfMode="select";
-let annotations=loadAnnotations();
-let selectedAnnotation=null;
-
+let db=null,documents=[],selected=null,pdfDocument=null,pdfPageNumber=1,pdfMode="select";
+let annotations=loadAnnotations(),selectedAnnotation=null;
+let pdfZoom=1,pdfFitMode="page";
 const $=id=>document.getElementById(id);
-const toast=message=>{
- const el=$("toast");el.textContent=message;el.style.display="block";
- clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.style.display="none",3000);
-};
+const toast=message=>{const el=$("toast");el.textContent=message;el.style.display="block";clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.style.display="none",3000)};
 const escapeHTML=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid=()=>crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(16).slice(2);
 const fileName=r=>r?.name||r?.fileName||r?.filename||r?.title||"Document sans nom";
-
 function getBlob(record){
  for(const value of [record?.blob,record?.file,record?.data,record?.content,record?.fileData]){
   if(value instanceof Blob)return value;
   if(value instanceof ArrayBuffer)return new Blob([value],{type:record?.type||""});
   if(ArrayBuffer.isView(value))return new Blob([value],{type:record?.type||""});
- }
- return null;
+ }return null;
 }
 function fileKind(name){
  const ext=name.split(".").pop().toLowerCase();
  return ext==="pdf"?"pdf":["doc","docx"].includes(ext)?"docx":["xls","xlsx"].includes(ext)?"xlsx":["ppt","pptx"].includes(ext)?"pptx":"file";
 }
-function humanSize(n=0){
- if(!n)return "Taille inconnue";
- const units=["o","Ko","Mo","Go"];let i=0;
- while(n>=1024&&i<3){n/=1024;i++;}
- return n.toFixed(i?1:0)+" "+units[i];
-}
-
+function humanSize(n=0){if(!n)return"Taille inconnue";const units=["o","Ko","Mo","Go"];let i=0;while(n>=1024&&i<3){n/=1024;i++}return n.toFixed(i?1:0)+" "+units[i]}
 function openDatabase(){
  return new Promise((resolve,reject)=>{
   const request=indexedDB.open(DB_NAME,DB_VERSION);
-  request.onupgradeneeded=e=>{
-   const database=e.target.result;
-   for(const name of STORES){
-    if(!database.objectStoreNames.contains(name)){
-     database.createObjectStore(name,{keyPath:"key"});
-    }
-   }
-  };
-  request.onsuccess=()=>{
-   const database=request.result;
-   const missing=STORES.filter(name=>!database.objectStoreNames.contains(name));
-   if(missing.length){database.close();reject(new Error("Espaces absents : "+missing.join(", ")));return;}
-   database.onversionchange=()=>database.close();resolve(database);
-  };
+  request.onupgradeneeded=e=>{const database=e.target.result;for(const name of STORES)if(!database.objectStoreNames.contains(name))database.createObjectStore(name,{keyPath:"key"})};
+  request.onsuccess=()=>{const database=request.result;const missing=STORES.filter(name=>!database.objectStoreNames.contains(name));if(missing.length){database.close();reject(new Error("Espaces absents : "+missing.join(", ")));return}database.onversionchange=()=>database.close();resolve(database)};
   request.onerror=()=>reject(request.error);
   request.onblocked=()=>reject(new Error("Ferme les autres onglets du Cahier numérique puis réessaie."));
  });
 }
-
-function readAll(name){
- return new Promise((resolve,reject)=>{
-  const request=db.transaction(name,"readonly").objectStore(name).getAll();
-  request.onsuccess=()=>resolve(request.result||[]);
-  request.onerror=()=>reject(request.error);
- });
-}
-
-async function loadDocuments(){
- const rows=await readAll("documents");
- documents=rows.map(row=>({...row,__name:fileName(row),__blob:getBlob(row)}));
- renderDocuments();
- $("statDocs").textContent=documents.length;
-}
-
+function readAll(name){return new Promise((resolve,reject)=>{const request=db.transaction(name,"readonly").objectStore(name).getAll();request.onsuccess=()=>resolve(request.result||[]);request.onerror=()=>reject(request.error)})}
+async function loadDocuments(){const rows=await readAll("documents");documents=rows.map(row=>({...row,__name:fileName(row),__blob:getBlob(row)}));renderDocuments();$("statDocs").textContent=documents.length}
 function renderDocuments(){
- const query=$("searchInput").value.trim().toLocaleLowerCase("fr");
- const rows=documents.filter(d=>d.__name.toLocaleLowerCase("fr").includes(query));
+ const query=$("searchInput").value.trim().toLocaleLowerCase("fr"),rows=documents.filter(d=>d.__name.toLocaleLowerCase("fr").includes(query));
  $("docList").innerHTML="";
-
- if(!rows.length){
-  $("docList").innerHTML='<div class="empty">Aucun document trouvé.</div>';
-  return;
- }
-
+ if(!rows.length){$("docList").innerHTML='<div class="empty">Aucun document trouvé.</div>';return}
  rows.forEach(doc=>{
-  const row=document.createElement("div");
-  row.className="doc"+(selected&&selected.key===doc.key?" selected":"");
-
-  const icon=document.createElement("span");
-  icon.className="file-icon";
-  icon.textContent=fileKind(doc.__name).toUpperCase();
-
-  const meta=document.createElement("span");
-  meta.className="doc-meta";
-  meta.innerHTML=`<strong>${escapeHTML(doc.__name)}</strong><small>${escapeHTML(humanSize(doc.__blob?.size||doc.size||0))}</small>`;
-
-  const deleteButton=document.createElement("button");
-  deleteButton.className="danger delete-pdf";
-  deleteButton.type="button";
-  deleteButton.textContent="Supprimer";
-  deleteButton.title="Supprimer ce document de la bibliothèque";
-
-  meta.addEventListener("click",()=>selectDocument(doc));
-  icon.addEventListener("click",()=>selectDocument(doc));
-
-  deleteButton.addEventListener("click",async()=>{
-   const confirmed=confirm("Veux-tu vraiment supprimer « "+doc.__name+" » de ta bibliothèque ?\n\nCette action ne supprime pas le fichier original de ton appareil.");
-   if(!confirmed)return;
-   try{await deleteDocumentFromDatabase(doc);toast("Document supprimé de la bibliothèque.");}
-   catch(error){console.error(error);toast("Impossible de supprimer ce document.");}
-  });
-
-  row.append(icon,meta,deleteButton);
-  $("docList").append(row);
+  const row=document.createElement("div");row.className="doc"+(selected&&selected.key===doc.key?" selected":"");
+  const icon=document.createElement("span");icon.className="file-icon";icon.textContent=fileKind(doc.__name).toUpperCase();
+  const meta=document.createElement("span");meta.className="doc-meta";meta.innerHTML=`<strong>${escapeHTML(doc.__name)}</strong><small>${escapeHTML(humanSize(doc.__blob?.size||doc.size||0))}</small>`;
+  const share=document.createElement("button");share.className="tool-btn";share.type="button";share.textContent="Partager";share.title="Partager le fichier original";
+  const del=document.createElement("button");del.className="danger delete-pdf";del.type="button";del.textContent="Supprimer";
+  meta.onclick=()=>selectDocument(doc);icon.onclick=()=>selectDocument(doc);
+  share.onclick=()=>shareOriginal(doc);
+  del.onclick=async()=>{if(!confirm("Veux-tu vraiment supprimer « "+doc.__name+" » de ta bibliothèque ?\n\nCette action ne supprime pas le fichier original de ton appareil."))return;try{await deleteDocumentFromDatabase(doc);toast("Document supprimé de la bibliothèque.")}catch(error){console.error(error);toast("Impossible de supprimer ce document.")}};
+  row.append(icon,meta,share,del);$("docList").append(row);
  });
 }
-
 function deleteDocumentFromDatabase(doc){
  return new Promise((resolve,reject)=>{
-  if(!db.objectStoreNames.contains("documents")){
-   reject(new Error("Bibliothèque introuvable"));return;
-  }
-  const tx=db.transaction("documents","readwrite");
-  const store=tx.objectStore("documents");
-  if(store.keyPath!=="key"){reject(new Error("Identifiant de document inattendu"));return;}
-  const request=store.delete(doc.key);
-  request.onerror=()=>reject(request.error);
+  if(!db.objectStoreNames.contains("documents")){reject(new Error("Bibliothèque introuvable"));return}
+  const tx=db.transaction("documents","readwrite"),store=tx.objectStore("documents");
+  if(store.keyPath!=="key"){reject(new Error("Identifiant de document inattendu"));return}
+  const request=store.delete(doc.key);request.onerror=()=>reject(request.error);
   tx.oncomplete=async()=>{
-   delete annotations[docAnnotationKey(doc)];
-   saveAnnotations();
-   if(selected&&selected.key===doc.key){
-    selected=null;pdfDocument=null;
-    $("viewerTitle").textContent="Aperçu du document";
-    $("viewerSub").textContent="Sélectionne un PDF";
-    $("viewerBody").innerHTML='<div class="viewer-placeholder"><h3>Document supprimé</h3><p>Sélectionne un autre document.</p></div>';
-    $("fileInfo").textContent="Aucun document sélectionné";
-    $("openOriginal").disabled=true;
-    $("downloadOriginal").disabled=true;
-   }
+   delete annotations[docAnnotationKey(doc)];saveAnnotations();
+   if(selected&&selected.key===doc.key){selected=null;pdfDocument=null;$("viewerTitle").textContent="Aperçu du document";$("viewerSub").textContent="Sélectionne un PDF";$("viewerBody").innerHTML='<div class="viewer-placeholder"><h3>Document supprimé</h3><p>Sélectionne un autre document.</p></div>';$("fileInfo").textContent="Aucun document sélectionné";$("openOriginal").disabled=true;$("downloadOriginal").disabled=true}
    await loadDocuments();resolve();
-  };
-  tx.onerror=()=>reject(tx.error);
+  };tx.onerror=()=>reject(tx.error);
  });
 }
-
 async function importFiles(files){
  if(!files?.length)return;
- const tx=db.transaction("documents","readwrite");
- const store=tx.objectStore("documents");
- if(store.keyPath!=="key"){toast("Structure de bibliothèque inattendue : import annulé.");return;}
- for(const file of files){
-  store.add({key:"doc-"+uid(),name:file.name,type:file.type,mimeType:file.type,blob:file,size:file.size,createdAt:new Date().toISOString(),original:true});
- }
- tx.oncomplete=async()=>{await loadDocuments();toast("Document(s) importé(s).");};
- tx.onerror=()=>toast("Erreur pendant l'importation.");
- $("fileInput").value="";
+ const tx=db.transaction("documents","readwrite"),store=tx.objectStore("documents");
+ if(store.keyPath!=="key"){toast("Structure de bibliothèque inattendue : import annulé.");return}
+ for(const file of files)store.add({key:"doc-"+uid(),name:file.name,type:file.type,mimeType:file.type,blob:file,size:file.size,createdAt:new Date().toISOString(),original:true});
+ tx.oncomplete=async()=>{await loadDocuments();toast("Document(s) importé(s).")};tx.onerror=()=>toast("Erreur pendant l'importation.");$("fileInput").value="";
 }
-
-function loadAnnotations(){
- try{return JSON.parse(localStorage.getItem(ANNOTATION_KEY)||"{}");}
- catch{return {};}
-}
-function saveAnnotations(){
- try{localStorage.setItem(ANNOTATION_KEY,JSON.stringify(annotations));}
- catch(error){toast("Sauvegarde impossible : espace local insuffisant.");}
-}
-function docAnnotationKey(doc){
- return String(doc.key??doc.id??doc.__name);
-}
-function getCurrentAnnotations(){
- const key=docAnnotationKey(selected);
- annotations[key] ||= {};
- annotations[key][pdfPageNumber] ||= [];
- return annotations[key][pdfPageNumber];
-}
+function loadAnnotations(){try{return JSON.parse(localStorage.getItem(ANNOTATION_KEY)||"{}")}catch{return{}}}
+function saveAnnotations(){try{localStorage.setItem(ANNOTATION_KEY,JSON.stringify(annotations))}catch{toast("Sauvegarde impossible : espace local insuffisant.")}}
+function docAnnotationKey(doc){return String(doc.key??doc.id??doc.__name)}
+function getCurrentAnnotations(){const key=docAnnotationKey(selected);annotations[key]||={};annotations[key][pdfPageNumber]||=[];return annotations[key][pdfPageNumber]}
 
 async function selectDocument(doc){
- selected=doc;renderDocuments();
- $("viewerTitle").textContent=doc.__name;
- $("viewerSub").textContent="Fichier original · "+fileKind(doc.__name).toUpperCase();
- $("fileInfo").textContent=humanSize(doc.__blob?.size||doc.size||0);
- $("openOriginal").disabled=!doc.__blob;
- $("downloadOriginal").disabled=!doc.__blob;
- $("viewerBody").innerHTML="";pdfDocument=null;
-
- if(!doc.__blob){
-  $("viewerBody").innerHTML='<div class="viewer-placeholder"><h3>Aperçu indisponible</h3><p>Le fichier original reste dans ta bibliothèque.</p></div>';return;
- }
- if(fileKind(doc.__name)!=="pdf"){
-  $("viewerBody").innerHTML='<div class="viewer-placeholder"><h3>Fichier prêt</h3><p>Ce format doit être ouvert dans une application compatible.</p></div>';return;
- }
- if(!window.pdfjsLib){toast("Le lecteur PDF n'a pas pu se charger.");return;}
-
+ selected=doc;renderDocuments();$("viewerTitle").textContent=doc.__name;$("viewerSub").textContent="Fichier original · "+fileKind(doc.__name).toUpperCase();$("fileInfo").textContent=humanSize(doc.__blob?.size||doc.size||0);
+ $("openOriginal").disabled=!doc.__blob;$("downloadOriginal").disabled=!doc.__blob;$("viewerBody").innerHTML="";pdfDocument=null;
+ if(!doc.__blob){$("viewerBody").innerHTML='<div class="viewer-placeholder"><h3>Aperçu indisponible</h3><p>Le fichier original reste dans ta bibliothèque.</p></div>';return}
+ if(fileKind(doc.__name)!=="pdf"){$("viewerBody").innerHTML='<div class="viewer-placeholder"><h3>Fichier prêt</h3><p>Ce format doit être ouvert dans une application compatible.</p></div>';return}
+ if(!window.pdfjsLib){toast("Le lecteur PDF n'a pas pu se charger.");return}
  try{
   const bytes=await doc.__blob.arrayBuffer();
   pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
   pdfDocument=await pdfjsLib.getDocument({data:new Uint8Array(bytes)}).promise;
-  pdfPageNumber=1;renderPdfViewer();
- }catch(error){
-  $("viewerBody").innerHTML='<div class="viewer-placeholder"><h3>Impossible de lire ce PDF</h3><p>Essaie de télécharger le document original.</p></div>';
-  toast("Erreur de lecture du PDF.");
- }
+  pdfPageNumber=1;pdfZoom=1;pdfFitMode="page";renderPdfViewer();
+ }catch(error){console.error(error);$("viewerBody").innerHTML='<div class="viewer-placeholder"><h3>Impossible de lire ce PDF</h3><p>Essaie de télécharger le document original.</p></div>';toast("Erreur de lecture du PDF.")}
 }
-
 function renderPdfViewer(){
  if(!pdfDocument)return;
  const body=$("viewerBody");
  body.innerHTML=`
   <div class="pdf-toolbar">
-   <button class="tool-btn" id="pdfPrev">←</button>
-   <span id="pdfPageLabel">Page ${pdfPageNumber}/${pdfDocument.numPages}</span>
-   <button class="tool-btn" id="pdfNext">→</button>
-   <button class="tool-btn active" data-mode="select">Sélection</button>
-   <button class="tool-btn" data-mode="text">＋ Texte</button>
-   <button class="tool-btn" data-mode="highlight">Surligner</button>
+   <button class="tool-btn" id="pdfPrev">←</button><span id="pdfPageLabel">Page ${pdfPageNumber}/${pdfDocument.numPages}</span><button class="tool-btn" id="pdfNext">→</button>
+   <button class="tool-btn active" data-fit="page">Page entière</button>
+   <button class="tool-btn" data-fit="width">Largeur</button>
+   <button class="tool-btn" id="pdfZoomOut">−</button><span id="pdfZoomLabel">100%</span><button class="tool-btn" id="pdfZoomIn">＋</button>
+   <button class="tool-btn active" data-mode="select">Sélection</button><button class="tool-btn" data-mode="text">＋ Texte</button><button class="tool-btn" data-mode="highlight">Surligner</button>
    <button class="tool-btn" id="pdfDelete">Supprimer sélection</button>
+   <button class="tool-btn" id="pdfShare">Partager PDF</button>
    <button class="primary" id="pdfExport">Exporter le PDF rempli</button>
   </div>
   <div class="annotation-help">Choisis Texte puis touche la page pour écrire. Choisis Surligner puis fais glisser ton doigt ou ta souris.</div>
   <div class="pdf-stage"><div id="pdfPageHost"></div></div>`;
-
- $("pdfPrev").onclick=()=>changePdfPage(-1);
- $("pdfNext").onclick=()=>changePdfPage(1);
- $("pdfDelete").onclick=deleteSelectedAnnotation;
- $("pdfExport").onclick=exportAnnotatedPdf;
- body.querySelectorAll("[data-mode]").forEach(button=>button.onclick=()=>setPdfMode(button.dataset.mode));
+ $("pdfPrev").onclick=()=>changePdfPage(-1);$("pdfNext").onclick=()=>changePdfPage(1);
+ $("pdfDelete").onclick=deleteSelectedAnnotation;$("pdfExport").onclick=exportAnnotatedPdf;
+ $("pdfShare").onclick=shareAnnotatedPdf;
+ $("pdfZoomIn").onclick=()=>zoomPdf(1.2);$("pdfZoomOut").onclick=()=>zoomPdf(1/1.2);
+ body.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>setPdfMode(b.dataset.mode));
+ body.querySelectorAll("[data-fit]").forEach(b=>b.onclick=()=>setPdfFit(b.dataset.fit));
  drawPdfPage();
 }
-
 async function changePdfPage(delta){
  if(!pdfDocument)return;
  pdfPageNumber=Math.max(1,Math.min(pdfDocument.numPages,pdfPageNumber+delta));
  $("pdfPageLabel").textContent=`Page ${pdfPageNumber}/${pdfDocument.numPages}`;
  selectedAnnotation=null;drawPdfPage();
 }
-
-function setPdfMode(mode){
- pdfMode=mode;
- document.querySelectorAll("[data-mode]").forEach(button=>button.classList.toggle("active",button.dataset.mode===mode));
+function setPdfMode(mode){pdfMode=mode;document.querySelectorAll("[data-mode]").forEach(b=>b.classList.toggle("active",b.dataset.mode===mode))}
+function setPdfFit(mode){pdfFitMode=mode;pdfZoom=1;document.querySelectorAll("[data-fit]").forEach(b=>b.classList.toggle("active",b.dataset.fit===mode));drawPdfPage()}
+function zoomPdf(factor){pdfFitMode="manual";pdfZoom=Math.max(.35,Math.min(3,pdfZoom*factor));document.querySelectorAll("[data-fit]").forEach(b=>b.classList.remove("active"));drawPdfPage()}
+function calculatePdfScale(page){
+ const base=page.getViewport({scale:1}),body=$("viewerBody");
+ const availableWidth=Math.max(220,body.clientWidth-55);
+ const toolbar=body.querySelector(".pdf-toolbar"),help=body.querySelector(".annotation-help");
+ const availableHeight=Math.max(260,body.clientHeight-(toolbar?.offsetHeight||60)-(help?.offsetHeight||40)-55);
+ if(pdfFitMode==="width")return Math.min(3,availableWidth/base.width);
+ if(pdfFitMode==="page")return Math.min(3,availableWidth/base.width,availableHeight/base.height);
+ return pdfZoom;
 }
-
 async function drawPdfPage(){
- const page=await pdfDocument.getPage(pdfPageNumber);
- const viewport=page.getViewport({scale:1.35});
- const host=$("pdfPageHost");host.innerHTML="";
- const wrapper=document.createElement("div");
- wrapper.className="pdf-page";
- wrapper.style.width=viewport.width+"px";
- wrapper.style.height=viewport.height+"px";
- const canvas=document.createElement("canvas");
- canvas.width=viewport.width;canvas.height=viewport.height;
- const layer=document.createElement("div");
- layer.className="annotation-layer";
+ if(!pdfDocument)return;
+ const page=await pdfDocument.getPage(pdfPageNumber),scale=calculatePdfScale(page),viewport=page.getViewport({scale});
+ const host=$("pdfPageHost");if(!host)return;host.innerHTML="";
+ const wrapper=document.createElement("div");wrapper.className="pdf-page";wrapper.style.width=viewport.width+"px";wrapper.style.height=viewport.height+"px";
+ const canvas=document.createElement("canvas");canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
+ canvas.style.width=viewport.width+"px";canvas.style.height=viewport.height+"px";
+ const layer=document.createElement("div");layer.className="annotation-layer";
  wrapper.append(canvas,layer);host.append(wrapper);
  await page.render({canvasContext:canvas.getContext("2d"),viewport}).promise;
- renderAnnotations(layer,viewport.width,viewport.height);
- installLayerEvents(layer,viewport.width,viewport.height);
+ renderAnnotations(layer,viewport.width,viewport.height);installLayerEvents(layer,viewport.width,viewport.height);
+ const label=$("pdfZoomLabel");if(label)label.textContent=Math.round(scale*100)+"%";
 }
-
 function renderAnnotations(layer,width,height){
  layer.innerHTML="";
- const items=getCurrentAnnotations();
- items.forEach(item=>{
-  const el=document.createElement("div");
-  el.className="annotation "+item.type+(selectedAnnotation===item.id?" selected":"");
-  el.dataset.id=item.id;
-  el.style.left=(item.x*width)+"px";
-  el.style.top=(item.y*height)+"px";
-  el.style.width=(item.w*width)+"px";
-  el.style.height=(item.h*height)+"px";
-  if(item.type==="text"){el.textContent=item.text;el.style.fontSize=(item.fontSize||16)+"px";}
+ getCurrentAnnotations().forEach(item=>{
+  const el=document.createElement("div");el.className="annotation "+item.type+(selectedAnnotation===item.id?" selected":"");el.dataset.id=item.id;
+  el.style.left=item.x*width+"px";el.style.top=item.y*height+"px";el.style.width=item.w*width+"px";el.style.height=item.h*height+"px";
+  if(item.type==="text"){el.textContent=item.text;el.style.fontSize=(item.fontSize||16)+"px"}
   layer.append(el);
   el.addEventListener("pointerdown",event=>{
    if(pdfMode!=="select")return;
    event.stopPropagation();selectedAnnotation=item.id;
-   const startX=event.clientX,startY=event.clientY;
-   const originalX=item.x,originalY=item.y;
+   const startX=event.clientX,startY=event.clientY,originalX=item.x,originalY=item.y;
    el.setPointerCapture(event.pointerId);
-   el.onpointermove=move=>{
-    item.x=Math.max(0,Math.min(.95,originalX+(move.clientX-startX)/width));
-    item.y=Math.max(0,Math.min(.95,originalY+(move.clientY-startY)/height));
-    el.style.left=item.x*width+"px";el.style.top=item.y*height+"px";
-   };
-   el.onpointerup=()=>{el.onpointermove=null;saveAnnotations();};
+   el.onpointermove=move=>{item.x=Math.max(0,Math.min(.95,originalX+(move.clientX-startX)/width));item.y=Math.max(0,Math.min(.95,originalY+(move.clientY-startY)/height));el.style.left=item.x*width+"px";el.style.top=item.y*height+"px"};
+   el.onpointerup=()=>{el.onpointermove=null;saveAnnotations()};
   });
  });
 }
-
 function installLayerEvents(layer,width,height){
  let start=null,preview=null;
  layer.onpointerdown=event=>{
   if(event.target!==layer)return;
-  const rect=layer.getBoundingClientRect();
-  const x=(event.clientX-rect.left)/width;
-  const y=(event.clientY-rect.top)/height;
+  const rect=layer.getBoundingClientRect(),x=(event.clientX-rect.left)/width,y=(event.clientY-rect.top)/height;
   if(pdfMode==="text"){
-   const text=prompt("Écris ta réponse :");
-   if(!text)return;
-   getCurrentAnnotations().push({
-    id:uid(),type:"text",x,y,
-    w:Math.max(.12,Math.min(.7,text.length*.012)),
-    h:.045,text,fontSize:16
-   });
+   const text=prompt("Écris ta réponse :");if(!text)return;
+   getCurrentAnnotations().push({id:uid(),type:"text",x,y,w:Math.max(.12,Math.min(.7,text.length*.012)),h:.045,text,fontSize:16});
    saveAnnotations();drawPdfPage();return;
   }
   if(pdfMode==="highlight"){
-   start={x,y};
-   preview=document.createElement("div");
-   preview.className="annotation highlight";
-   preview.style.left=x*width+"px";
-   preview.style.top=y*height+"px";
-   layer.append(preview);layer.setPointerCapture(event.pointerId);
+   start={x,y};preview=document.createElement("div");preview.className="annotation highlight";preview.style.left=x*width+"px";preview.style.top=y*height+"px";layer.append(preview);layer.setPointerCapture(event.pointerId);
   }
  };
  layer.onpointermove=event=>{
   if(!start||!preview)return;
-  const rect=layer.getBoundingClientRect();
-  const x=(event.clientX-rect.left)/width;
-  const y=(event.clientY-rect.top)/height;
-  preview.style.left=Math.min(start.x,x)*width+"px";
-  preview.style.top=Math.min(start.y,y)*height+"px";
-  preview.style.width=Math.abs(x-start.x)*width+"px";
-  preview.style.height=Math.abs(y-start.y)*height+"px";
+  const rect=layer.getBoundingClientRect(),x=(event.clientX-rect.left)/width,y=(event.clientY-rect.top)/height;
+  preview.style.left=Math.min(start.x,x)*width+"px";preview.style.top=Math.min(start.y,y)*height+"px";preview.style.width=Math.abs(x-start.x)*width+"px";preview.style.height=Math.abs(y-start.y)*height+"px";
  };
  layer.onpointerup=()=>{
   if(!start||!preview)return;
-  const x=parseFloat(preview.style.left)/width;
-  const y=parseFloat(preview.style.top)/height;
-  const w=parseFloat(preview.style.width)/width;
-  const h=parseFloat(preview.style.height)/height;
-  preview.remove();preview=null;
-  if(w>.005&&h>.005)getCurrentAnnotations().push({id:uid(),type:"highlight",x,y,w,h});
+  const x=parseFloat(preview.style.left)/width,y=parseFloat(preview.style.top)/height,w=parseFloat(preview.style.width)/width,h=parseFloat(preview.style.height)/height;
+  preview.remove();preview=null;if(w>.005&&h>.005)getCurrentAnnotations().push({id:uid(),type:"highlight",x,y,w,h});
   start=null;saveAnnotations();drawPdfPage();
  };
 }
-
 function deleteSelectedAnnotation(){
- if(!selectedAnnotation){toast("Sélectionne d'abord une annotation.");return;}
- const items=getCurrentAnnotations();
- const index=items.findIndex(item=>item.id===selectedAnnotation);
- if(index>=0)items.splice(index,1);
- selectedAnnotation=null;saveAnnotations();drawPdfPage();
+ if(!selectedAnnotation){toast("Sélectionne d'abord une annotation.");return}
+ const items=getCurrentAnnotations(),index=items.findIndex(item=>item.id===selectedAnnotation);
+ if(index>=0)items.splice(index,1);selectedAnnotation=null;saveAnnotations();drawPdfPage();
 }
-
-async function exportAnnotatedPdf(){
- if(!selected?.__blob||!pdfDocument)return;
- if(!window.PDFLib){toast("La bibliothèque d'export PDF n'est pas chargée.");return;}
- try{
-  const {PDFDocument,StandardFonts,rgb}=PDFLib;
-  const bytes=await selected.__blob.arrayBuffer();
-  const pdf=await PDFDocument.load(bytes);
-  const font=await pdf.embedFont(StandardFonts.Helvetica);
-  const pages=pdf.getPages();
-  const all=annotations[docAnnotationKey(selected)]||{};
-  pages.forEach((page,index)=>{
-   const pageItems=all[index+1]||[];
-   const size=page.getSize();
-   pageItems.forEach(item=>{
-    const x=item.x*size.width;
-    const y=size.height-(item.y+item.h)*size.height;
-    if(item.type==="highlight"){
-     page.drawRectangle({x,y,width:item.w*size.width,height:item.h*size.height,color:rgb(1,.88,.25),opacity:.32,borderWidth:0});
-    }else if(item.type==="text"){
-     page.drawText(item.text,{x,y:y+2,size:item.fontSize||12,font,color:rgb(.08,.16,.28),maxWidth:item.w*size.width});
-    }
-   });
+async function createAnnotatedPdfBlob(){
+ if(!selected?.__blob||!pdfDocument)throw new Error("Aucun PDF sélectionné");
+ if(!window.PDFLib)throw new Error("La bibliothèque PDF n'est pas chargée");
+ const {PDFDocument,StandardFonts,rgb}=PDFLib,bytes=await selected.__blob.arrayBuffer();
+ const pdf=await PDFDocument.load(bytes),font=await pdf.embedFont(StandardFonts.Helvetica),pages=pdf.getPages();
+ const all=annotations[docAnnotationKey(selected)]||{};
+ pages.forEach((page,index)=>{
+  const pageItems=all[index+1]||[],size=page.getSize();
+  pageItems.forEach(item=>{
+   const x=item.x*size.width,y=size.height-(item.y+item.h)*size.height;
+   if(item.type==="highlight")page.drawRectangle({x,y,width:item.w*size.width,height:item.h*size.height,color:rgb(1,.88,.25),opacity:.32,borderWidth:0});
+   else if(item.type==="text")page.drawText(item.text,{x,y:y+2,size:item.fontSize||12,font,color:rgb(.08,.16,.28),maxWidth:item.w*size.width});
   });
-  const output=await pdf.save();
-  const blob=new Blob([output],{type:"application/pdf"});
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement("a");
-  a.href=url;a.download=selected.__name.replace(/\.pdf$/i,"")+"_rempli.pdf";
-  document.body.append(a);a.click();a.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),3000);
-  toast("Copie PDF annotée exportée.");
- }catch(error){console.error(error);toast("L'export a échoué. Vérifie que le PDF n'est pas protégé.");}
+ });
+ return new Blob([await pdf.save()],{type:"application/pdf"});
 }
-
-function downloadOriginal(){
- if(!selected?.__blob)return;
- const url=URL.createObjectURL(selected.__blob);
- const a=document.createElement("a");a.href=url;a.download=selected.__name;a.click();
- setTimeout(()=>URL.revokeObjectURL(url),2000);
+function saveBlob(blob,filename){
+ const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);
 }
+async function exportAnnotatedPdf(){
+ try{const blob=await createAnnotatedPdfBlob();saveBlob(blob,selected.__name.replace(/\.pdf$/i,"")+"_rempli.pdf");toast("Copie PDF annotée exportée.")}
+ catch(error){console.error(error);toast("L'export a échoué. Vérifie que le PDF n'est pas protégé.")}
+}
+async function shareBlob(blob,filename,title){
+ const file=new File([blob],filename,{type:"application/pdf"});
+ try{
+  if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]}))){
+   await navigator.share({files:[file],title:title||filename,text:"Document partagé depuis Campus Pro."});
+   toast("Menu de partage ouvert.");return;
+  }
+  saveBlob(blob,filename);toast("Le partage direct n'est pas disponible : le PDF a été téléchargé.");
+ }catch(error){
+  if(error.name==="AbortError")return;
+  console.error(error);saveBlob(blob,filename);toast("Partage indisponible : le PDF a été téléchargé.");
+ }
+}
+async function shareOriginal(doc){
+ if(!doc?.__blob){toast("Fichier original indisponible.");return}
+ await shareBlob(doc.__blob,doc.__name,"Partager "+doc.__name);
+}
+async function shareAnnotatedPdf(){
+ try{const blob=await createAnnotatedPdfBlob();await shareBlob(blob,selected.__name.replace(/\.pdf$/i,"")+"_rempli.pdf","Partager le PDF rempli")}
+ catch(error){console.error(error);toast("Impossible de préparer le PDF rempli.")}
+}
+function downloadOriginal(){if(selected?.__blob)saveBlob(selected.__blob,selected.__name)}
 function openOriginal(){
  if(!selected?.__blob)return;
- const url=URL.createObjectURL(selected.__blob);
- window.open(url,"_blank","noopener");
- setTimeout(()=>URL.revokeObjectURL(url),60000);
+ const url=URL.createObjectURL(selected.__blob);window.open(url,"_blank","noopener");setTimeout(()=>URL.revokeObjectURL(url),60000);
 }
-
 $("importTop").onclick=()=>$("fileInput").click();
 $("importList").onclick=()=>$("fileInput").click();
 $("fileInput").onchange=e=>importFiles(e.target.files);
@@ -590,149 +426,44 @@ $("downloadOriginal").onclick=downloadOriginal;
 $("openOriginal").onclick=openOriginal;
 
 const workspaceData=(()=>{
- try{
-  return Object.assign(
-   {courses:[],sites:[],fiches:[],quizzes:[],mindmaps:[],done:[],calendar:[]},
-   JSON.parse(localStorage.getItem(WORK_KEY)||"{}")
-  );
- }catch{
-  return {courses:[],sites:[],fiches:[],quizzes:[],mindmaps:[],done:[],calendar:[]};
- }
+ try{return Object.assign({courses:[],sites:[],fiches:[],quizzes:[],mindmaps:[],done:[],calendar:[]},JSON.parse(localStorage.getItem(WORK_KEY)||"{}"))}
+ catch{return{courses:[],sites:[],fiches:[],quizzes:[],mindmaps:[],done:[],calendar:[]}}
 })();
-
-function saveWorkspace(){
- localStorage.setItem(WORK_KEY,JSON.stringify(workspaceData));
-}
+function saveWorkspace(){localStorage.setItem(WORK_KEY,JSON.stringify(workspaceData))}
 let calendarDate=new Date(),selectedCalendarDay=dateKey(new Date());
-
-function dateKey(date){
- return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}`;
-}
-
-function pageShell(title,description,action=""){
- return `<div class="page-heading"><div><div class="eyebrow">Campus Pro · Espace de travail</div><h1>${escapeHTML(title)}</h1><p>${escapeHTML(description)}</p></div>${action?`<button class="primary" data-action="add">${action}</button>`:""}</div><div class="page-content" id="pageContent"></div>`;
-}
-
+function dateKey(date){return`${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}`}
+function pageShell(title,description,action=""){return`<div class="page-heading"><div><div class="eyebrow">Campus Pro · Espace de travail</div><h1>${escapeHTML(title)}</h1><p>${escapeHTML(description)}</p></div>${action?`<button class="primary" data-action="add">${action}</button>`:""}</div><div class="page-content" id="pageContent"></div>`}
 function renderGuide(){
  $("sectionPage").innerHTML=pageShell("Guide d'utilisation","Découvre comment utiliser toutes les fonctionnalités de Campus Pro.");
  $("pageContent").innerHTML=`
- <div class="guide-intro">
-  <h2>Bienvenue sur Campus Pro !</h2>
-  <p>Campus Pro est ton cahier numérique. Il te permet de conserver tes documents, organiser tes cours, préparer tes révisions et suivre ton travail.</p>
-  <p><b>Ce guide explique les principales fonctionnalités étape par étape.</b></p>
- </div>
-
+ <div class="guide-intro"><h2>Bienvenue sur Campus Pro !</h2><p>Campus Pro est ton cahier numérique. Il te permet de conserver tes documents, organiser tes cours, préparer tes révisions et suivre ton travail.</p><p><b>Ce guide explique les principales fonctionnalités étape par étape.</b></p></div>
  <div class="guide-grid">
-  <article class="guide-card">
-   <h3>1. Importer un document</h3>
-   <ol>
-    <li>Ouvre « Mes fichiers » ou clique sur « Importer un document » depuis l'accueil.</li>
-    <li>Sélectionne un fichier sur ton appareil.</li>
-    <li>Le document apparaît dans ta bibliothèque.</li>
-    <li>Clique sur son nom pour le consulter lorsqu'il s'agit d'un PDF.</li>
-   </ol>
-  </article>
-
-  <article class="guide-card">
-   <h3>2. Lire et compléter un PDF</h3>
-   <ol>
-    <li>Choisis un PDF dans la liste de tes documents.</li>
-    <li>Utilise les boutons de navigation pour changer de page.</li>
-    <li>Choisis « Texte » pour ajouter une réponse.</li>
-    <li>Choisis « Surligner » pour mettre une zone en évidence.</li>
-    <li>Utilise « Exporter le PDF rempli » pour obtenir une nouvelle copie.</li>
-   </ol>
-  </article>
-
-  <article class="guide-card">
-   <h3>3. Partager un document</h3>
-   <p>Campus Pro ne crée pas encore de lien de partage automatique.</p>
-   <ol>
-    <li>Exporte une copie du PDF original si nécessaire.</li>
-    <li>Transmets le fichier avec ton service de messagerie ou de partage de fichiers.</li>
-    <li>Le destinataire peut travailler sur sa propre copie avec un outil compatible.</li>
-   </ol>
-  </article>
-
-  <article class="guide-card">
-   <h3>4. Récupérer les réponses</h3>
-   <ol>
-    <li>Le destinataire exporte son PDF terminé.</li>
-    <li>Il te transmet le fichier par mail ou messagerie.</li>
-    <li>Ouvre « Mes fichiers » dans Campus Pro.</li>
-    <li>Importe le PDF reçu pour le conserver dans ta bibliothèque.</li>
-   </ol>
-  </article>
-
-  <article class="guide-card">
-   <h3>5. Organiser ses cours</h3>
-   <ul>
-    <li><b>Mes cours :</b> enregistre tes matières.</li>
-    <li><b>Sites web :</b> conserve tes liens utiles.</li>
-    <li><b>Fiches :</b> rédige tes fiches de révision.</li>
-    <li><b>Quiz :</b> garde tes supports d'entraînement.</li>
-    <li><b>Cartes mentales :</b> organise tes idées.</li>
-   </ul>
-  </article>
-
-  <article class="guide-card">
-   <h3>6. Suivre son travail</h3>
-   <ul>
-    <li><b>Progression :</b> ajoute tes objectifs et suis leur avancement.</li>
-    <li><b>Calendrier :</b> planifie tes cours, devoirs et rendez-vous.</li>
-    <li><b>Paramètres :</b> exporte ou importe la sauvegarde de tes rubriques.</li>
-   </ul>
-  </article>
+ <article class="guide-card"><h3>1. Importer un document</h3><ol><li>Ouvre « Mes fichiers » ou clique sur « Importer un document » depuis l'accueil.</li><li>Sélectionne un fichier sur ton appareil.</li><li>Le document apparaît dans ta bibliothèque.</li><li>Clique sur son nom pour consulter un PDF.</li></ol></article>
+ <article class="guide-card"><h3>2. Lire et compléter un PDF</h3><ol><li>Choisis un PDF dans la liste.</li><li>Utilise « Page entière » pour voir toute la feuille.</li><li>Utilise « Largeur » pour agrandir la page à la largeur de l'écran.</li><li>Les boutons + et − règlent le zoom.</li><li>Choisis « Texte » pour ajouter une réponse ou « Surligner » pour marquer une zone.</li><li>Exporte le PDF rempli pour conserver tes réponses.</li></ol></article>
+ <article class="guide-card"><h3>3. Partager un document</h3><ol><li>Dans Mes fichiers, appuie sur « Partager » à côté du document.</li><li>Tu peux aussi utiliser « Partager PDF » dans le lecteur pour envoyer la version remplie.</li><li>Choisis une application disponible sur ton iPad, comme Mail, Messages ou AirDrop.</li></ol></article>
+ <article class="guide-card"><h3>4. Récupérer les réponses</h3><ol><li>Le destinataire remplit sa propre copie.</li><li>Il exporte son PDF terminé.</li><li>Il te transmet le fichier.</li><li>Importe le PDF reçu dans « Mes fichiers ».</li></ol></article>
+ <article class="guide-card"><h3>5. Organiser ses cours</h3><ul><li><b>Mes cours :</b> enregistre tes matières.</li><li><b>Sites web :</b> conserve tes liens utiles.</li><li><b>Fiches :</b> rédige tes fiches de révision.</li><li><b>Quiz :</b> garde tes supports d'entraînement.</li><li><b>Cartes mentales :</b> organise tes idées.</li></ul></article>
+ <article class="guide-card"><h3>6. Suivre son travail</h3><ul><li><b>Progression :</b> ajoute tes objectifs.</li><li><b>Calendrier :</b> planifie tes cours et devoirs.</li><li><b>Paramètres :</b> exporte ou importe la sauvegarde de tes rubriques.</li></ul></article>
  </div>
-
- <div class="guide-warning">
-  <b>Important concernant les sauvegardes :</b><br>
-  Les documents importés et les annotations sont conservés dans le navigateur de l'appareil utilisé. Ils ne sont pas automatiquement synchronisés entre plusieurs appareils. Pense à exporter tes documents importants et à conserver une sauvegarde.
- </div>
-
- <div class="guide-tip">
-  <b>Conseil :</b> après avoir complété un PDF, exporte toujours ta copie remplie. Tu pourras ainsi la conserver ou la transmettre à ton professeur.
- </div>`;
+ <div class="guide-warning"><b>Important concernant les sauvegardes :</b><br>Les documents importés et les annotations sont conservés dans le navigateur de l'appareil utilisé. Ils ne sont pas automatiquement synchronisés entre plusieurs appareils.</div>
+ <div class="guide-tip"><b>Conseil :</b> après avoir complété un PDF, exporte toujours ta copie remplie pour la conserver ou la transmettre.</div>`;
 }
-
 function renderCalendar(){
- workspaceData.calendar ||= [];
- const first=new Date(calendarDate.getFullYear(),calendarDate.getMonth(),1);
- const start=new Date(calendarDate.getFullYear(),calendarDate.getMonth(),1-((first.getDay()+6)%7));
+ workspaceData.calendar||=[];
+ const first=new Date(calendarDate.getFullYear(),calendarDate.getMonth(),1),start=new Date(calendarDate.getFullYear(),calendarDate.getMonth(),1-((first.getDay()+6)%7));
  let html=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"].map(d=>`<div class="calendar-weekday">${d}</div>`).join("");
  for(let i=0;i<42;i++){
-  const day=new Date(start);day.setDate(start.getDate()+i);
-  const key=dateKey(day);
-  const events=workspaceData.calendar.filter(e=>e.date===key);
+  const day=new Date(start);day.setDate(start.getDate()+i);const key=dateKey(day),events=workspaceData.calendar.filter(e=>e.date===key);
   html+=`<button class="calendar-day ${day.getMonth()!==calendarDate.getMonth()?"muted":""} ${key===dateKey(new Date())?"today":""} ${key===selectedCalendarDay?"selected":""}" data-action="calendar-select" data-date="${key}"><b>${day.getDate()}</b>${events.slice(0,2).map(e=>`<span class="calendar-dot">${escapeHTML(e.title)}</span>`).join("")}</button>`;
  }
  const events=workspaceData.calendar.filter(e=>e.date===selectedCalendarDay);
  $("pageContent").innerHTML=`
- <div class="calendar-toolbar">
-  <button class="secondary" data-action="calendar-prev">← Précédent</button>
-  <div class="calendar-month">${calendarDate.toLocaleDateString("fr-FR",{month:"long",year:"numeric"})}</div>
-  <button class="secondary" data-action="calendar-next">Suivant →</button>
- </div>
- <div class="calendar-grid">${html}</div>
- <div class="calendar-bottom">
-  <section>
-   <h3>${new Date(selectedCalendarDay+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})}</h3>
-   ${events.length?events.map(e=>`<div class="calendar-event"><div><b>${escapeHTML(e.title)}</b><small>${escapeHTML(e.time||"")} ${escapeHTML(e.category||"")}</small></div><button class="danger" data-action="calendar-delete" data-id="${escapeHTML(e.id)}">Supprimer</button></div>`).join(""):'<div class="page-empty">Aucun événement.</div>'}
-  </section>
-  <section>
-   <h3>Ajouter un événement</h3>
-   <form class="calendar-form" id="calendarForm">
-    <input name="title" placeholder="Titre de l'événement" required maxlength="100">
-    <input name="date" type="date" value="${selectedCalendarDay}" required>
-    <input name="time" type="time">
-    <select name="category"><option>Cours</option><option>Devoir</option><option>Contrôle</option><option>Rendez-vous</option><option>Personnel</option></select>
-    <textarea name="notes" placeholder="Notes facultatives"></textarea>
-    <button class="primary">Enregistrer</button>
-   </form>
-  </section>
- </div>`;
+ <div class="calendar-toolbar"><button class="secondary" data-action="calendar-prev">← Précédent</button><div class="calendar-month">${calendarDate.toLocaleDateString("fr-FR",{month:"long",year:"numeric"})}</div><button class="secondary" data-action="calendar-next">Suivant →</button></div>
+ <div class="calendar-grid">${html}</div><div class="calendar-bottom">
+ <section><h3>${new Date(selectedCalendarDay+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})}</h3>
+ ${events.length?events.map(e=>`<div class="calendar-event"><div><b>${escapeHTML(e.title)}</b><small>${escapeHTML(e.time||"")} ${escapeHTML(e.category||"")}</small></div><button class="danger" data-action="calendar-delete" data-id="${escapeHTML(e.id)}">Supprimer</button></div>`).join(""):'<div class="page-empty">Aucun événement.</div>'}</section>
+ <section><h3>Ajouter un événement</h3><form class="calendar-form" id="calendarForm"><input name="title" placeholder="Titre de l'événement" required maxlength="100"><input name="date" type="date" value="${selectedCalendarDay}" required><input name="time" type="time"><select name="category"><option>Cours</option><option>Devoir</option><option>Contrôle</option><option>Rendez-vous</option><option>Personnel</option></select><textarea name="notes" placeholder="Notes facultatives"></textarea><button class="primary">Enregistrer</button></form></section></div>`;
 }
-
 const configs={
  "Mes cours":["Mes cours","Organise tes matières.","Ajouter un cours","courses","Ex. : Logistique"],
  "Sites web":["Mes sites web","Garde tes liens utiles.","Ajouter un site","sites","Ex. : École Directe"],
@@ -740,213 +471,85 @@ const configs={
  "Quiz":["Mes quiz","Crée tes quiz de révision.","Créer un quiz","quizzes","Ex. : Quiz transport"],
  "Cartes mentales":["Mes cartes mentales","Organise tes idées.","Créer une carte","mindmaps","Ex. : Chaîne logistique"]
 };
-
 function renderItems(items,type){
- if(!items.length)return '<div class="page-empty">Rien ici pour le moment.</div>';
- return `<div class="page-list">${items.map((item,i)=>`
- <article class="item-card">
-  <div><b>${escapeHTML(item.title)}</b><small>${escapeHTML(item.detail||"Ajouté dans ton espace")}</small></div>
-  <div class="item-actions">
-   <button class="secondary" data-action="open-item" data-type="${type}" data-index="${i}">Ouvrir</button>
-   <button class="danger" data-action="delete-item" data-type="${type}" data-index="${i}">Supprimer</button>
-  </div>
- </article>`).join("")}</div>`;
+ if(!items.length)return'<div class="page-empty">Rien ici pour le moment.</div>';
+ return`<div class="page-list">${items.map((item,i)=>`<article class="item-card"><div><b>${escapeHTML(item.title)}</b><small>${escapeHTML(item.detail||"Ajouté dans ton espace")}</small></div><div class="item-actions"><button class="secondary" data-action="open-item" data-type="${type}" data-index="${i}">Ouvrir</button><button class="danger" data-action="delete-item" data-type="${type}" data-index="${i}">Supprimer</button></div></article>`).join("")}</div>`;
 }
-
 function renderPage(page){
- $("homePage").hidden=page!=="Accueil";
- $("sectionPage").hidden=page==="Accueil";
- if(page==="Accueil")return;
+ $("homePage").hidden=page!=="Accueil";$("sectionPage").hidden=page==="Accueil";if(page==="Accueil")return;
  const host=$("sectionPage");
-
- if(page==="Guide d'utilisation"){renderGuide();return;}
-
- if(page==="Calendrier"){
-  host.innerHTML=pageShell("Mon calendrier","Planifie tes cours, devoirs et rendez-vous.");
-  renderCalendar();return;
- }
-
+ if(page==="Guide d'utilisation"){renderGuide();return}
+ if(page==="Calendrier"){host.innerHTML=pageShell("Mon calendrier","Planifie tes cours, devoirs et rendez-vous.");renderCalendar();return}
  if(page==="Mes fichiers"){
   host.innerHTML=pageShell("Mes fichiers","Tes documents importés.","Importer un document");
-  $("pageContent").innerHTML=`
-   <p>Les fichiers restent conservés dans leur format original.</p>
-   <button class="primary" data-action="import">＋ Importer un document</button>
-   <div class="page-list">${documents.map((d,i)=>`
-    <article class="item-card">
-     <b>${escapeHTML(d.__name)}</b>
-     <div class="item-actions">
-      <button class="secondary" data-action="select-file" data-index="${i}">Afficher</button>
-      <button class="danger" data-action="delete-file" data-index="${i}">Supprimer</button>
-     </div>
-    </article>`).join("")}</div>`;
+  $("pageContent").innerHTML=`<p>Les fichiers restent conservés dans leur format original.</p><button class="primary" data-action="import">＋ Importer un document</button><div class="page-list">${documents.map((d,i)=>`<article class="item-card"><div><b>${escapeHTML(d.__name)}</b><small>${escapeHTML(humanSize(d.__blob?.size||d.size||0))}</small></div><div class="item-actions"><button class="secondary" data-action="select-file" data-index="${i}">Afficher</button><button class="tool-btn" data-action="share-file" data-index="${i}">Partager</button><button class="danger" data-action="delete-file" data-index="${i}">Supprimer</button></div></article>`).join("")}</div>`;
   return;
  }
-
  if(page==="Progression"){
-  host.innerHTML=pageShell("Ma progression","Suis tes objectifs.");
-  const n=workspaceData.done.length;
-  $("pageContent").innerHTML=`
-   <h3>${n} objectif(s) enregistré(s)</h3>
-   <div class="progress-track"><div class="progress-fill" style="width:${Math.min(n*10,100)}%"></div></div>
-   <form class="page-form" id="progressForm"><input name="goal" placeholder="Nouvel objectif…" required><button class="primary">Ajouter</button></form>
-   ${workspaceData.done.map((x,i)=>`<div class="item-card"><span>${escapeHTML(x)}</span><button class="danger" data-action="delete-progress" data-index="${i}">Supprimer</button></div>`).join("")}`;
-  return;
+  host.innerHTML=pageShell("Ma progression","Suis tes objectifs.");const n=workspaceData.done.length;
+  $("pageContent").innerHTML=`<h3>${n} objectif(s) enregistré(s)</h3><div class="progress-track"><div class="progress-fill" style="width:${Math.min(n*10,100)}%"></div></div><form class="page-form" id="progressForm"><input name="goal" placeholder="Nouvel objectif…" required><button class="primary">Ajouter</button></form>${workspaceData.done.map((x,i)=>`<div class="item-card"><span>${escapeHTML(x)}</span><button class="danger" data-action="delete-progress" data-index="${i}">Supprimer</button></div>`).join("")}`;return;
  }
-
  if(page==="Paramètres"){
   host.innerHTML=pageShell("Paramètres","Sauvegarde de ton espace.");
-  $("pageContent").innerHTML=`
-   <h3>Sauvegarde de tes rubriques</h3>
-   <p>Les documents PDF et leurs annotations restent stockés séparément.</p>
-   <button class="primary" data-action="export">Exporter ma sauvegarde</button>
-   <button class="secondary" data-action="import-backup">Importer une sauvegarde</button>
-   <input id="backupInput" type="file" accept="application/json" hidden>`;
-  return;
+  $("pageContent").innerHTML=`<h3>Sauvegarde de tes rubriques</h3><p>Les documents PDF et leurs annotations restent stockés séparément.</p><button class="primary" data-action="export">Exporter ma sauvegarde</button><button class="secondary" data-action="import-backup">Importer une sauvegarde</button><input id="backupInput" type="file" accept="application/json" hidden>`;return;
  }
-
- const cfg=configs[page];if(!cfg)return;
- const [title,desc,action,type,placeholder]=cfg;
+ const cfg=configs[page];if(!cfg)return;const[title,desc,action,type,placeholder]=cfg;
  host.innerHTML=pageShell(title,desc,action);
- $("pageContent").innerHTML=`
-  <form class="page-form" id="itemForm" hidden>
-   <input name="title" placeholder="${placeholder}" required>
-   <textarea name="detail" placeholder="Écris ton contenu ici…"></textarea>
-   <button class="primary">Enregistrer</button>
-   <button type="button" class="secondary" data-action="cancel-add">Annuler</button>
-  </form>
-  ${renderItems(workspaceData[type],type)}`;
+ $("pageContent").innerHTML=`<form class="page-form" id="itemForm" hidden><input name="title" placeholder="${placeholder}" required><textarea name="detail" placeholder="Écris ton contenu ici…"></textarea><button class="primary">Enregistrer</button><button type="button" class="secondary" data-action="cancel-add">Annuler</button></form>${renderItems(workspaceData[type],type)}`;
 }
-
-function navigateTo(page){
- document.querySelectorAll(".nav-item").forEach(button=>{
-  button.classList.toggle("active",button.dataset.page===page);
- });
- renderPage(page);
-}
-
-document.querySelectorAll(".nav-item").forEach(button=>{
- button.onclick=()=>navigateTo(button.dataset.page);
-});
-
+function navigateTo(page){document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.page===page));renderPage(page)}
+document.querySelectorAll(".nav-item").forEach(b=>b.onclick=()=>navigateTo(b.dataset.page));
 $("openGuide").onclick=()=>navigateTo("Guide d'utilisation");
-
 $("sectionPage").addEventListener("click",async event=>{
- const button=event.target.closest("[data-action]");
- if(!button)return;
- const action=button.dataset.action;
- const type=button.dataset.type;
- const index=Number(button.dataset.index);
-
- if(action==="add"){
-  const form=$("itemForm");
-  if(form){form.hidden=false;form.querySelector("input").focus();}
-  else if(currentPage()==="Mes fichiers")$("fileInput").click();
- }
+ const button=event.target.closest("[data-action]");if(!button)return;
+ const action=button.dataset.action,type=button.dataset.type,index=Number(button.dataset.index);
+ if(action==="add"){const form=$("itemForm");if(form){form.hidden=false;form.querySelector("input").focus()}else if(currentPage()==="Mes fichiers")$("fileInput").click()}
  if(action==="import")$("fileInput").click();
  if(action==="cancel-add")$("itemForm").hidden=true;
-
- if(action==="calendar-prev"||action==="calendar-next"){
-  calendarDate.setMonth(calendarDate.getMonth()+(action==="calendar-next"?1:-1));
-  renderCalendar();
- }
- if(action==="calendar-select"){selectedCalendarDay=button.dataset.date;renderCalendar();}
- if(action==="calendar-delete"){
-  if(confirm("Supprimer cet événement ?")){
-   workspaceData.calendar=workspaceData.calendar.filter(e=>e.id!==button.dataset.id);
-   saveWorkspace();renderCalendar();
-  }
- }
- if(action==="delete-item"){
-  if(confirm("Supprimer cet élément ?")){
-   workspaceData[type].splice(index,1);saveWorkspace();renderPage(currentPage());
-  }
- }
- if(action==="open-item"){
-  const item=workspaceData[type][index];if(!item)return;
-  if(type==="sites"&&item.detail)window.open(item.detail,"_blank","noopener");
-  else alert(item.title+"\n\n"+(item.detail||"Aucun contenu."));
- }
+ if(action==="calendar-prev"||action==="calendar-next"){calendarDate.setMonth(calendarDate.getMonth()+(action==="calendar-next"?1:-1));renderCalendar()}
+ if(action==="calendar-select"){selectedCalendarDay=button.dataset.date;renderCalendar()}
+ if(action==="calendar-delete"&&confirm("Supprimer cet événement ?")){workspaceData.calendar=workspaceData.calendar.filter(e=>e.id!==button.dataset.id);saveWorkspace();renderCalendar()}
+ if(action==="delete-item"&&confirm("Supprimer cet élément ?")){workspaceData[type].splice(index,1);saveWorkspace();renderPage(currentPage())}
+ if(action==="open-item"){const item=workspaceData[type][index];if(!item)return;if(type==="sites"&&item.detail)window.open(item.detail,"_blank","noopener");else alert(item.title+"\n\n"+(item.detail||"Aucun contenu."))}
  if(action==="select-file"&&documents[index])selectDocument(documents[index]);
- if(action==="delete-file"&&documents[index]){
-  const doc=documents[index];
-  if(confirm("Supprimer « "+doc.__name+" » de la bibliothèque ?")){
-   try{await deleteDocumentFromDatabase(doc);toast("Document supprimé.");}
-   catch(error){toast("Impossible de supprimer ce document.");}
-  }
- }
- if(action==="delete-progress"){
-  workspaceData.done.splice(index,1);saveWorkspace();renderPage("Progression");
- }
- if(action==="export"){
-  const blob=new Blob([JSON.stringify(workspaceData,null,2)],{type:"application/json"});
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement("a");a.href=url;a.download="sauvegarde-cahier-numerique.json";a.click();
-  URL.revokeObjectURL(url);
- }
+ if(action==="share-file"&&documents[index])await shareOriginal(documents[index]);
+ if(action==="delete-file"&&documents[index]){const doc=documents[index];if(confirm("Supprimer « "+doc.__name+" » de la bibliothèque ?")){try{await deleteDocumentFromDatabase(doc);toast("Document supprimé.")}catch(error){toast("Impossible de supprimer ce document.")}}}
+ if(action==="delete-progress"){workspaceData.done.splice(index,1);saveWorkspace();renderPage("Progression")}
+ if(action==="export"){const blob=new Blob([JSON.stringify(workspaceData,null,2)],{type:"application/json"});saveBlob(blob,"sauvegarde-cahier-numerique.json")}
  if(action==="import-backup")$("backupInput").click();
 });
-
 $("sectionPage").addEventListener("submit",event=>{
  event.preventDefault();
-
  if(event.target.id==="itemForm"){
-  const data=new FormData(event.target);
-  const page=currentPage(),type=configs[page][3];
-  workspaceData[type].push({
-   title:String(data.get("title")).trim(),
-   detail:String(data.get("detail")).trim(),
-   createdAt:new Date().toISOString()
-  });
+  const data=new FormData(event.target),page=currentPage(),type=configs[page][3];
+  workspaceData[type].push({title:String(data.get("title")).trim(),detail:String(data.get("detail")).trim(),createdAt:new Date().toISOString()});
   saveWorkspace();renderPage(page);toast("Enregistré.");return;
  }
-
  if(event.target.id==="calendarForm"){
   const data=new FormData(event.target);
-  workspaceData.calendar.push({
-   id:uid(),title:data.get("title"),date:data.get("date"),
-   time:data.get("time"),category:data.get("category"),notes:data.get("notes")
-  });
-  selectedCalendarDay=data.get("date");
-  calendarDate=new Date(selectedCalendarDay+"T12:00:00");
-  saveWorkspace();renderCalendar();toast("Événement ajouté.");return;
+  workspaceData.calendar.push({id:uid(),title:data.get("title"),date:data.get("date"),time:data.get("time"),category:data.get("category"),notes:data.get("notes")});
+  selectedCalendarDay=data.get("date");calendarDate=new Date(selectedCalendarDay+"T12:00:00");saveWorkspace();renderCalendar();toast("Événement ajouté.");return;
  }
-
  if(event.target.id==="progressForm"){
-  const data=new FormData(event.target);
-  workspaceData.done.push(String(data.get("goal")).trim());
-  saveWorkspace();renderPage("Progression");
-  $("statProgress").textContent=Math.min(workspaceData.done.length*10,100)+"%";
+  const data=new FormData(event.target);workspaceData.done.push(String(data.get("goal")).trim());saveWorkspace();renderPage("Progression");$("statProgress").textContent=Math.min(workspaceData.done.length*10,100)+"%";
  }
 });
-
 $("sectionPage").addEventListener("change",event=>{
  if(event.target.id!=="backupInput"||!event.target.files[0])return;
- const reader=new FileReader();
- reader.onload=()=>{
-  try{
-   const data=JSON.parse(reader.result);
-   for(const key of ["courses","sites","fiches","quizzes","mindmaps","done","calendar"]){
-    if(Array.isArray(data[key]))workspaceData[key]=data[key];
-   }
-   saveWorkspace();renderPage("Paramètres");toast("Sauvegarde importée.");
-  }catch{toast("Sauvegarde invalide.");}
- };
- reader.readAsText(event.target.files[0]);
+ const reader=new FileReader();reader.onload=()=>{
+  try{const data=JSON.parse(reader.result);for(const key of["courses","sites","fiches","quizzes","mindmaps","done","calendar"])if(Array.isArray(data[key]))workspaceData[key]=data[key];saveWorkspace();renderPage("Paramètres");toast("Sauvegarde importée.")}
+  catch{toast("Sauvegarde invalide.")}
+ };reader.readAsText(event.target.files[0]);
 });
-
-function currentPage(){
- return document.querySelector(".nav-item.active")?.dataset.page||"Accueil";
-}
-
-(async function init(){
- try{
-  db=await openDatabase();
-  await loadDocuments();
-  $("statProgress").textContent=Math.min(workspaceData.done.length*10,100)+"%";
- }catch(error){
-  $("docList").innerHTML=`<div class="empty"><b>Bibliothèque non ouverte</b><br>${escapeHTML(error.message)}<br>Les données existantes n'ont pas été volontairement supprimées.</div>`;
-  toast("Impossible d'ouvrir la bibliothèque.");
+function currentPage(){return document.querySelector(".nav-item.active")?.dataset.page||"Accueil"}
+window.addEventListener("resize",()=>{
+ if(pdfDocument&&pdfFitMode!=="manual"){
+  clearTimeout(window.pdfResizeTimer);window.pdfResizeTimer=setTimeout(()=>drawPdfPage(),180);
  }
+});
+(async function init(){
+ try{db=await openDatabase();await loadDocuments();$("statProgress").textContent=Math.min(workspaceData.done.length*10,100)+"%"}
+ catch(error){$("docList").innerHTML=`<div class="empty"><b>Bibliothèque non ouverte</b><br>${escapeHTML(error.message)}<br>Les données existantes n'ont pas été volontairement supprimées.</div>`;toast("Impossible d'ouvrir la bibliothèque.")}
 })();
 </script>
 </body>
