@@ -1,702 +1,466 @@
-<!DOCTYPE html>
+
+<!doctype html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#142d4e">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#082b59">
 <title>Cahier numérique</title>
-
 <style>
-:root{
- --navy:#142d4e;
- --blue:#3979b9;
- --red:#d94343;
- --bg:#f2f5f9;
- --white:#fff;
- --border:#dce3ec;
-}
+:root{--navy:#082b59;--blue:#0861c9;--pale:#eaf2ff;--red:#ed2638;--green:#159b61;--ink:#10264a}
 *{box-sizing:border-box}
-body{
- margin:0;
- font-family:Arial,sans-serif;
- background:var(--bg);
- color:#263548;
+body{margin:0;background:#e8f0fc;color:var(--ink);font:16px Arial,sans-serif}
+button,input,textarea{font:inherit}
+button{cursor:pointer;border:0;border-radius:13px;padding:12px 16px;font-weight:700}
+button:disabled{opacity:.45;cursor:not-allowed}
+.app{min-height:100vh;display:grid;grid-template-columns:235px 1fr}
+.sidebar{background:linear-gradient(180deg,#082b59,#031b3b);color:white;padding:20px 12px;display:flex;flex-direction:column;gap:12px}
+.brand{text-align:center;padding:8px 4px 20px}
+.brand .book{font-size:48px}
+.brand h1{font-size:25px;margin:4px}
+.brand p{margin:6px 0;color:#d4e5ff}
+.nav{display:grid;gap:8px}
+.nav button{background:transparent;color:#fff;text-align:left;font-size:17px}
+.nav button.active,.nav button:hover{background:#0962c9}
+.train{margin-top:auto;text-align:center;padding:15px 4px 8px;color:#dcecff}
+.train .trainpic{font-size:58px}
+.train strong{display:block;font-size:20px}
+main{min-width:0}
+.topbar{background:#092b5c;color:white;padding:18px 26px;display:flex;justify-content:space-between;align-items:center;gap:15px;min-height:92px;border-bottom:5px solid var(--red)}
+.topbar h2{margin:0;font-size:23px}
+.topbar small{color:#d8e6ff}
+.content{padding:18px;max-width:1700px;margin:auto}
+.docbar,.panel,.progressbox{background:#fff;border:1px solid #c8d8f1;border-radius:18px;padding:14px 18px;box-shadow:0 2px 8px #183d7010}
+.docbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.docname{font-weight:700;font-size:18px;overflow-wrap:anywhere}
+.saved{color:var(--green);font-weight:700}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;align-items:stretch}
+.viewer{background:#fff;border:1px solid #b9c9e2;border-radius:16px;overflow:hidden;min-width:0}
+.toolbar{background:#1b263b;color:white;display:flex;align-items:center;gap:8px;padding:9px;flex-wrap:wrap}
+.toolbar button{background:#34425d;color:white;padding:9px 12px}
+.toolbar button.selected{background:#f5c928;color:#17233a}
+.pagecount{background:#29364e;color:white;border-radius:10px;padding:10px 18px;font-weight:700}
+.paperwrap{height:min(68vh,780px);min-height:360px;overflow:auto;background:#dfe8f5;display:flex;justify-content:center;align-items:flex-start;padding:12px}
+#pdfCanvas{max-width:100%;height:auto;background:white;box-shadow:0 2px 8px #0002}
+.canvasHolder{position:relative;display:inline-block;line-height:0}
+#markCanvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.pagenav{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px;flex-wrap:wrap}
+.pagenav button{background:#075fc4;color:white;min-width:120px}
+.pagenav button.secondary{background:#cbd7eb;color:#17335e}
+.answer{display:flex;flex-direction:column;gap:12px}
+.answer h3{margin:0;background:#064b91;color:white;border-radius:12px;padding:15px;font-size:22px}
+.answer textarea{width:100%;min-height:280px;resize:vertical;border:1px solid #9db4d8;border-radius:12px;padding:14px;outline-color:#0861c9}
+.answer .primary{background:#0861c9;color:white}
+.status{background:#e8fff3;color:#087a48;border:1px solid #91dfb8;padding:12px;border-radius:10px;font-weight:700}
+.progressbox{margin-top:14px;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px}
+.progressline{height:16px;background:#d5e0f2;border-radius:20px;overflow:hidden}
+.progressline span{display:block;height:100%;width:0;background:#0861c9;border-radius:20px}
+.bottomactions{display:flex;justify-content:flex-end;gap:10px;margin-top:12px;flex-wrap:wrap}
+.bottomactions button{color:white;background:#5132c5}
+.bottomactions .danger{background:var(--red)}
+.bottomactions .neutral{background:#34557f}
+.page{display:none}
+.page.active{display:block}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.tile{background:white;border:1px solid #c8d8f1;border-radius:16px;padding:20px;cursor:pointer;box-shadow:0 2px 8px #183d7010}
+.tile:hover{outline:2px solid #8bb9f4}
+.tile b{display:block;font-size:19px;margin:8px 0}
+.tile span{font-size:30px}
+.filelist{display:grid;gap:10px;margin-top:15px}
+.fileitem{background:white;border:1px solid #c8d8f1;border-radius:12px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.fileitem button{background:#e8effb;color:#17335e}
+.fileitem .delete{background:#ffe7e9;color:#bd1024}
+.settingrow{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.hint{color:#526783;line-height:1.5}
+.empty{padding:35px;text-align:center;color:#5a6f8e}
+@media(max-width:900px){
+.app{grid-template-columns:1fr}
+.sidebar{padding:10px;gap:6px}
+.brand{display:none}
+.nav{grid-template-columns:repeat(3,1fr)}
+.nav button{text-align:center;font-size:14px;padding:10px 5px}
+.train{display:none}
+.workspace{grid-template-columns:1fr}
+.answer textarea{min-height:160px}
+.paperwrap{height:58vh}
+.topbar{padding:14px}
+.content{padding:10px}
 }
-header{
- background:var(--navy);
- color:white;
- padding:20px;
-}
-header h1{margin:0;font-size:23px}
-header p{margin:6px 0 0;color:#dce8f5}
-main{max-width:1200px;margin:auto;padding:18px}
-.panel{
- background:white;
- border:1px solid var(--border);
- border-radius:12px;
- padding:16px;
- margin-bottom:16px;
-}
-h2{font-size:18px;margin:0 0 12px}
-button,.file-label{
- border:0;
- border-radius:8px;
- padding:11px 14px;
- background:var(--blue);
- color:white;
- font-weight:bold;
- cursor:pointer;
-}
-button:disabled{opacity:.4;cursor:not-allowed}
-button.secondary,.file-label.secondary{background:var(--navy)}
-button.danger{background:var(--red)}
-input[type=file]{display:none}
-.actions{
- display:flex;
- flex-wrap:wrap;
- gap:8px;
-}
-.status{
- margin-top:12px;
- color:#52657b;
- font-size:14px;
-}
-.layout{
- display:grid;
- grid-template-columns:minmax(0,2fr) minmax(260px,1fr);
- gap:16px;
-}
-.viewer{
- background:#e9eef5;
- border-radius:10px;
- padding:12px;
- min-height:400px;
-}
-.toolbar{
- display:flex;
- flex-wrap:wrap;
- align-items:center;
- justify-content:center;
- gap:8px;
- margin-bottom:12px;
-}
-.pagearea{
- min-height:300px;
- display:flex;
- justify-content:center;
- align-items:flex-start;
- overflow:auto;
- padding:10px;
-}
-.pdfwrap{
- position:relative;
- display:inline-block;
- max-width:100%;
-}
-#pdfCanvas{display:block;max-width:100%;height:auto}
-#markCanvas{
- position:absolute;
- inset:0;
- width:100%;
- height:100%;
- touch-action:none;
- cursor:crosshair;
-}
-#textViewer{
- background:white;
- padding:20px;
- width:100%;
- min-height:300px;
- overflow:auto;
- white-space:pre-wrap;
- overflow-wrap:anywhere;
-}
-#textViewer table{
- border-collapse:collapse;
- max-width:100%;
-}
-#textViewer td,#textViewer th{
- border:1px solid #ccc;
- padding:5px;
-}
-#imageViewer{
- max-width:100%;
- height:auto;
- object-fit:contain;
-}
-.answer textarea{
- width:100%;
- min-height:280px;
- resize:vertical;
- border:1px solid var(--border);
- border-radius:8px;
- padding:12px;
- font:16px Arial,sans-serif;
-}
-.saved{font-size:13px;color:#52705b;margin-top:8px}
-.library .docrow{
- display:flex;
- align-items:center;
- justify-content:space-between;
- flex-wrap:wrap;
- gap:8px;
- padding:10px 0;
- border-bottom:1px solid var(--border);
-}
-.docrow span{flex:1;overflow-wrap:anywhere}
-.progressline{display:flex;align-items:center;gap:12px}
-.bar{
- height:10px;
- background:#e5eaf0;
- border-radius:10px;
- flex:1;
- overflow:hidden;
-}
-#barFill{
- height:100%;
- width:0;
- background:var(--blue);
-}
-@media(max-width:750px){
- .layout{grid-template-columns:1fr}
- main{padding:10px}
+@media(max-width:480px){
+.nav{grid-template-columns:repeat(2,1fr)}
+.topbar h2{font-size:18px}
+.progressbox{grid-template-columns:1fr}
+.pagenav button{flex:1}
+.docname{font-size:15px}
 }
 </style>
 </head>
-   <body>
-<header>
- <h1>Cahier numérique</h1>
- <p>Mon espace de travail et de révision</p>
-</header>
+
+<body>
+<div class="app">
+
+<aside class="sidebar">
+ <div class="brand">
+  <div class="book">📖</div>
+  <h1>Cahier numérique</h1>
+  <p>Apprendre • Réviser • Réussir</p>
+ </div>
+
+ <nav class="nav">
+  <button class="active" data-page="home">⌂ Accueil</button>
+  <button data-page="courses">🎓 Mes cours</button>
+  <button data-page="files">📁 Mes fichiers</button>
+  <button data-page="progress">▥ Progression</button>
+  <button data-page="settings">⚙ Paramètres</button>
+ </nav>
+
+ <div class="train">
+  <div class="trainpic">🚄</div>
+  <strong>Ton avenir sur les rails !</strong>
+ </div>
+</aside>
 
 <main>
- <section class="panel">
-  <h2>Mes documents</h2>
-  <div class="actions">
-   <label class="file-label" for="fileInput">Importer des fichiers</label>
-   <input type="file" id="fileInput" multiple accept=".pdf,.docx,.pptx,.xlsx,.xls,.txt,.csv,.jpg,.jpeg,.png,.webp">
+<header class="topbar">
+ <div>
+  <h2>Apprendre • Réviser • Réussir</h2>
+  <small>Ton espace de travail personnel</small>
+ </div>
+ <strong>👤 Nolhan</strong>
+</header>
 
-   <label class="file-label secondary" for="addInput">Ajouter des fichiers</label>
-   <input type="file" id="addInput" multiple accept=".pdf,.docx,.pptx,.xlsx,.xls,.txt,.csv,.jpg,.jpeg,.png,.webp">
+<div class="content">
 
-   <button id="highlightBtn">Surligner</button>
-   <button id="eraseBtn">Gommer</button>
-   <button id="clearMarks">Effacer les annotations</button>
-   <button class="danger" id="deleteCurrent">Supprimer le document</button>
-   <button class="secondary" id="downloadBtn">Télécharger</button>
+<section id="home" class="page active">
+
+ <div class="docbar">
+  <div class="docname" id="currentDoc">📄 Aucun document ouvert</div>
+  <div>
+   <span class="saved" id="saveState">● Prêt</span>
+   <span id="pageMeta">Page 0 / 0</span>
   </div>
-  <div class="status" id="status">Importe un document pour commencer.</div>
- </section>
+ </div>
 
- <section class="layout">
-  <div class="panel">
-   <h2 id="filename">Mon cahier : aucun document</h2>
+ <div class="workspace">
+  <div>
    <div class="viewer">
     <div class="toolbar">
-     <button id="prev">Précédent</button>
-     <span id="counter">0 / 0</span>
-     <button id="next">Suivant</button>
-     <button id="zoomOut">−</button>
-     <button id="zoomIn">＋</button>
+     <button id="zoomIn" title="Zoom avant">＋</button>
+     <button id="zoomOut" title="Zoom arrière">－</button>
+     <button id="fitPage" title="Taille adaptée">⛶</button>
+     <button id="prevPage">‹</button>
+     <span class="pagecount" id="pageCount">0 / 0</span>
+     <button id="nextPage">›</button>
+     <button id="highlightBtn" title="Surligner">🖍</button>
+     <input id="highlightColor" type="color" value="#ffe45c" title="Couleur du surlignage" style="width:34px;height:34px;border:0;background:transparent">
+     <button id="clearMarks" title="Effacer les surlignages">⌫</button>
     </div>
 
-    <div class="pagearea" id="pageArea">
-     <div class="pdfwrap" id="pdfWrap" hidden>
+    <div class="paperwrap" id="paperwrap">
+     <div class="empty" id="emptyMsg">
+      Importe un PDF pour commencer.
+      <br><br>
+      <button id="quickImport" class="primary">＋ Ajouter un document</button>
+     </div>
+
+     <div class="canvasHolder" id="canvasHolder" hidden>
       <canvas id="pdfCanvas"></canvas>
       <canvas id="markCanvas"></canvas>
      </div>
-     <div id="textViewer" hidden></div>
-     <img id="imageViewer" hidden alt="Document importé">
     </div>
+   </div>
+
+   <div class="pagenav">
+    <button class="secondary" id="prevBottom">← Précédent</button>
+    <b id="pageBottom">Page 0 / 0</b>
+    <button id="nextBottom">Suivant →</button>
    </div>
   </div>
 
-  <div class="panel answer">
-   <h2>Ma réponse</h2>
-   <textarea id="answer" placeholder="Écris ta réponse ici..."></textarea>
-   <div class="saved" id="saved">Sauvegarde automatique activée.</div>
-  </div>
- </section>
+  <aside class="panel answer">
+   <h3>✎ Ma réponse</h3>
 
- <section class="panel">
-  <h2>Progression</h2>
+   <label for="answerText">
+    Écris ta réponse directement au clavier :
+   </label>
+
+   <textarea id="answerText" placeholder="Tape ta réponse ici..." maxlength="10000"></textarea>
+
+   <small id="charCount">0 caractère</small>
+
+   <button class="primary" id="saveAnswer">▣ Enregistrer</button>
+
+   <div class="status" id="answerStatus">
+    ✓ Sauvegarde automatique activée
+   </div>
+  </aside>
+ </div>
+
+ <div class="progressbox">
+  <strong>
+   ▥ Progression<br>
+   <span id="progressText">0 / 0 pages complétées</span>
+  </strong>
+
   <div class="progressline">
-   <span id="doneText">0 document consulté</span>
-   <div class="bar"><div id="barFill"></div></div>
-   <span id="percent">0 %</span>
+   <span id="progressFill"></span>
   </div>
- </section>
 
- <section class="panel">
+  <strong id="progressPercent">0 %</strong>
+ </div>
+
+ <div class="bottomactions">
+  <button id="exportTxt">⇩ Exporter mes réponses (.txt)</button>
+  <button id="backupBtn" class="neutral">Sauvegarde complète</button>
+  <button id="deleteCurrent" class="danger">▤ Supprimer ce document</button>
+ </div>
+</section>
+
+<section id="courses" class="page">
+ <div class="panel">
+  <h2>Mes cours</h2>
+  <p class="hint">
+   Retrouve tes documents par matière.
+   Tu peux ajouter un PDF à un cours en l'important depuis Mes fichiers.
+  </p>
+  <div class="cards" id="courseCards"></div>
+ </div>
+</section>
+
+<section id="files" class="page">
+ <div class="panel">
   <h2>Mes fichiers</h2>
-  <div id="fileList">Aucun document importé.</div>
- </section>
+  <p class="hint">
+   Les fichiers sont enregistrés dans ce navigateur sur cet appareil.
+  </p>
 
- <section class="panel">
-  <h2>Sauvegarde et exportation</h2>
-  <div class="actions">
-   <button id="exportAnswers">Exporter mes réponses</button>
-   <button id="backupBtn">Sauvegarder le cahier</button>
-   <label class="file-label secondary" for="restoreInput">Restaurer une sauvegarde</label>
-   <input type="file" id="restoreInput" accept=".json">
+  <div class="settingrow">
+   <input type="file" id="fileInput" accept=".pdf,.txt,.docx,.xlsx,.pptx,.png,.jpg,.jpeg" multiple>
+   <button id="importBtn" class="primary">＋ Importer</button>
+   <button id="restoreBtn" class="neutral">Restaurer une sauvegarde</button>
+   <input type="file" id="restoreInput" accept=".json" hidden>
   </div>
- </section>
-</main>
 
+  <div class="filelist" id="fileList"></div>
+ </div>
+</section>
+
+<section id="progress" class="page">
+ <div class="panel">
+  <h2>Ma progression</h2>
+  <p id="progressDetails"></p>
+  <div class="progressline"><span id="progressFill2"></span></div>
+  <div id="progressByDoc" class="filelist"></div>
+ </div>
+</section>
+
+<section id="settings" class="page">
+ <div class="panel">
+  <h2>Paramètres</h2>
+
+  <p class="hint">
+   Les données restent dans le stockage local de ton navigateur.
+   Pense à faire une sauvegarde JSON pour transférer tes documents
+   vers un autre appareil.
+  </p>
+
+  <div class="settingrow">
+   <button id="backupBtn2" class="neutral">
+    Télécharger une sauvegarde complète
+   </button>
+   <button id="restoreBtn2" class="neutral">
+    Restaurer une sauvegarde
+   </button>
+  </div>
+
+  <p class="hint">
+   Pour commencer avec un PDF déjà présent dans le dossier du site,
+   nomme-le <b>document.pdf</b>.
+  </p>
+ </div>
+</section>
+
+</div>
+</main>
+ </div>
+ 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
 <script>
+(()=>{
 "use strict";
 
-const $=id=>document.getElementById(id);
 const DB_NAME="CahierNumeriqueDB";
+const STORE="documents";
+const VERSION=1;
 
-let db;
-let documents=[];
-let current=0;
-let zoom=1;
-let answerTimer;
-let renderTask=null;
-let activeTool="highlight";
-let drawing=false;
-let startPoint=null;
+let db,docs=[],currentId=null;
+let pdfDoc=null,pageNum=1,scale=1.15;
+let drawing=false,highlightMode=false;
 
-pdfjsLib.GlobalWorkerOptions.workerSrc=
-"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+const $=id=>document.getElementById(id);
 
-function openDB(){
- return new Promise((resolve,reject)=>{
-  const req=indexedDB.open(DB_NAME,2);
+const pdfCanvas=$("pdfCanvas");
+const pdfCtx=pdfCanvas.getContext("2d");
+const markCanvas=$("markCanvas");
+const markCtx=markCanvas.getContext("2d");
 
-  req.onupgradeneeded=()=>{
-   const d=req.result;
+const requestDB=()=>new Promise((resolve,reject)=>{
+ const r=indexedDB.open(DB_NAME,VERSION);
 
-   if(!d.objectStoreNames.contains("documents")){
-    d.createObjectStore("documents",{keyPath:"id"});
-   }
+ r.onupgradeneeded=()=>{
+  const d=r.result;
+  if(!d.objectStoreNames.contains(STORE)){
+   d.createObjectStore(STORE,{keyPath:"id"});
+  }
+ };
 
-   if(!d.objectStoreNames.contains("answers")){
-    d.createObjectStore("answers",{keyPath:"id"});
-   }
-  };
+ r.onsuccess=()=>resolve(r.result);
+ r.onerror=()=>reject(r.error);
+});
 
-  req.onsuccess=()=>resolve(req.result);
-  req.onerror=()=>reject(req.error);
- });
-}
+const tx=(mode,fn)=>new Promise((resolve,reject)=>{
+ const t=db.transaction(STORE,mode);
+ const s=t.objectStore(STORE);
+ let result;
 
-function store(name,mode,action){
- return new Promise((resolve,reject)=>{
-  const tx=db.transaction(name,mode);
-  const req=action(tx.objectStore(name));
+ try{result=fn(s)}
+ catch(e){reject(e);return}
 
-  req.onsuccess=()=>resolve(req.result);
-  req.onerror=()=>reject(req.error);
- });
-}
+ t.oncomplete=()=>resolve(result);
+ t.onerror=()=>reject(t.error);
+});
 
-const getAll=name=>store(name,"readonly",s=>s.getAll());
-const put=(name,value)=>store(name,"readwrite",s=>s.put(value));
-const remove=(name,key)=>store(name,"readwrite",s=>s.delete(key));
-const clear=name=>store(name,"readwrite",s=>s.clear());
+const getAll=()=>new Promise((resolve,reject)=>{
+ const r=db.transaction(STORE).objectStore(STORE).getAll();
+ r.onsuccess=()=>resolve(r.result||[]);
+ r.onerror=()=>reject(r.error);
+});
 
-function status(message){
- $("status").textContent=message;
-}
+const saveDoc=d=>tx("readwrite",s=>s.put(d));
 
-function currentDoc(){
- return documents[current]||null;
-}
+const readFile=file=>new Promise((resolve,reject)=>{
+ const r=new FileReader();
+ r.onload=()=>resolve(r.result);
+ r.onerror=()=>reject(r.error);
+ r.readAsArrayBuffer(file);
+});
 
-function answerId(doc){
- return "answer_"+doc.id;
-}
+const current=()=>docs.find(d=>d.id===currentId);
 
-async function saveDoc(doc){
- await put("documents",{
-  id:doc.id,
-  name:doc.name,
-  type:doc.type,
-  blob:doc.blob,
-  marks:doc.marks||{}
- });
-}
+const id=()=>crypto.randomUUID?
+ crypto.randomUUID():
+ Date.now()+"-"+Math.random();
 
-async function saveAnswer(){
- const doc=currentDoc();
- if(!doc)return;
-
- doc.answer=$("answer").value;
-
- await put("answers",{
-  id:answerId(doc),
-  value:doc.answer
+function showPage(name){
+ document.querySelectorAll(".page").forEach(p=>{
+  p.classList.toggle("active",p.id===name);
  });
 
- $("saved").textContent="Réponse sauvegardée.";
+ document.querySelectorAll(".nav button").forEach(b=>{
+  b.classList.toggle("active",b.dataset.page===name);
+ });
+
+ if(name==="files")renderFiles();
+ if(name==="courses")renderCourses();
+ if(name==="progress")renderProgress();
 }
 
-function scheduleAnswer(){
- $("saved").textContent="Sauvegarde en cours...";
- clearTimeout(answerTimer);
+document.querySelectorAll(".nav button").forEach(b=>{
+ b.onclick=()=>showPage(b.dataset.page);
+});
 
- answerTimer=setTimeout(()=>{
-  saveAnswer().catch(console.error);
- },300);
+function status(msg){
+ $("saveState").textContent=msg;
 }
 
-async function loadAnswer(){
- const doc=currentDoc();
-
- $("answer").value=doc?.answer||"";
- $("saved").textContent=doc?
- "Réponse mémorisée":"Aucun document sélectionné";
+async function refreshDocs(){
+ docs=await getAll();
+ renderFiles();
+ renderCourses();
+ renderProgress();
+ updateProgress();
 }
 
-function updateUI(){
- const doc=currentDoc();
- const total=documents.length;
+function renderFiles(){
+ const list=$("fileList");
+ list.innerHTML="";
 
- $("filename").textContent=doc?
- doc.name:"Mon cahier : aucun document";
-
- $("counter").textContent=doc?
- (current+1)+" / "+total:"0 / 0";
-
- $("prev").disabled=current<=0;
- $("next").disabled=current>=total-1;
-
- $("fileList").innerHTML="";
-
- if(!total){
-  $("fileList").textContent="Aucun document importé.";
- }else{
-  documents.forEach((d,i)=>{
-   const row=document.createElement("div");
-   row.className="docrow";
-
-   const name=document.createElement("span");
-   name.textContent=(i+1)+". "+d.name+" — "+d.type;
-
-   const open=document.createElement("button");
-   open.textContent="Ouvrir";
-   open.onclick=()=>selectDoc(i);
-
-   const del=document.createElement("button");
-   del.textContent="Supprimer";
-   del.className="danger";
-   del.onclick=()=>deleteDoc(i);
-
-   row.append(name,open,del);
-   $("fileList").append(row);
-  });
- }
-
- const done=documents.filter(d=>(d.answer||"").trim()).length;
- const percent=total?Math.round(done/total*100):0;
-
- $("doneText").textContent=done+" / "+total+" documents complétés";
- $("barFill").style.width=percent+"%";
- $("percent").textContent=percent+" %";
-}
-
-async function selectDoc(index){
- await saveAnswer().catch(()=>{});
-
- current=index;
- zoom=1;
-
- updateUI();
- await loadAnswer();
- await renderDocument();
-}
-
-async function deleteDoc(index){
- const doc=documents[index];
-
- if(!confirm("Supprimer définitivement "+doc.name+" ?")){
+ if(!docs.length){
+  list.innerHTML='<div class="empty">Aucun document pour le moment.</div>';
   return;
  }
 
- await remove("documents",doc.id);
- await remove("answers",answerId(doc));
+ docs.forEach(d=>{
+  const el=document.createElement("div");
+  el.className="fileitem";
 
- documents.splice(index,1);
- current=Math.max(0,Math.min(current,documents.length-1));
+  const name=document.createElement("strong");
+  name.textContent="📄 "+d.name;
 
- updateUI();
- await loadAnswer();
- await renderDocument();
+  const actions=document.createElement("div");
 
- status("Document supprimé.");
+  const open=document.createElement("button");
+  open.textContent="Ouvrir";
+  open.onclick=()=>openDoc(d.id);
+
+  const del=document.createElement("button");
+  del.textContent="Supprimer";
+  del.className="delete";
+  del.onclick=()=>deleteDoc(d.id);
+
+  actions.append(open,del);
+  el.append(name,actions);
+  list.append(el);
+ });
 }
 
-async function importFiles(files,append){
- const accepted=Array.from(files||[]);
+function renderCourses(){
+ const box=$("courseCards");
+ box.innerHTML="";
 
- if(!accepted.length)return;
+ const subjects=[
+  "Français",
+  "Mathématiques",
+  "Histoire-Géographie",
+  "Transport et logistique",
+  "Autres"
+ ];
 
- if(!append){
-  if(documents.length&&!confirm("Remplacer tous les documents ?")){
-   return;
-  }
+ subjects.forEach(s=>{
+  const count=docs.filter(d=>(d.subject||"Autres")===s).length;
 
-  await clear("documents");
-  await clear("answers");
-  documents=[];
- }
+  const el=document.createElement("div");
+  el.className="tile";
+  el.innerHTML="<span>📚</span><b>"+s+"</b><small>"+count+" document(s)</small>";
+  el.onclick=()=>showPage("files");
 
- for(const file of accepted){
-  try{
-   const ext=file.name.split(".").pop().toLowerCase();
+  box.append(el);
+ });
+}
 
-   const types={
-    pdf:"PDF",
-    docx:"Word",
-    pptx:"PowerPoint",
-    xlsx:"Excel",
-    xls:"Excel",
-    txt:"Texte",
-    csv:"CSV",
-    jpg:"Image",
-    jpeg:"Image",
-    png:"Image",
-    webp:"Image"
-   };
+function renderProgress(){
+ const total=docs.reduce((n,d)=>n+(d.pageCount||1),0);
 
-   if(!types[ext]){
-    status("Format non pris en charge : "+file.name);
-    continue;
-   }
-
-   const doc={
-    id:crypto.randomUUID(),
-    name:file.name,
-    type:types[ext],
-    blob:file,
-    answer:"",
-    marks:{}
-   };
-
-   if(ext==="pdf"){
-    const task=pdfjsLib.getDocument({
-     data:new Uint8Array(await file.arrayBuffer())
-    });
-
-    doc.pdf=await task.promise;
-    doc.pages=Array.from(
-     {length:doc.pdf.numPages},
-     (_,i)=>i+1
-    );
-
-   }else if(ext==="docx"){
-    const result=await mammoth.convertToHtml({
-     arrayBuffer:await file.arrayBuffer()
-    });
-
-    doc.html=result.value;
-
-   }else if(ext==="txt"||ext==="csv"){
-    doc.text=await file.text();
-
-   }else if(ext==="xlsx"||ext==="xls"){
-    const workbook=XLSX.read(
-     await file.arrayBuffer(),
-     {type:"array"}
-    );
-
-    doc.sheets=workbook.SheetNames.map(name=>({
-     name,
-     html:XLSX.utils.sheet_to_html(workbook.Sheets[name])
-    }));
-
-   }else if(ext==="pptx"){
-    doc.text="Présentation PowerPoint importée. Convertis-la en PDF pour afficher les diapositives.";
-
-   }else{
-    doc.imageURL=URL.createObjectURL(file);
-   }
-
-   await saveDoc(doc);
-   documents.push(doc);
-
-  }catch(error){
-   console.error(error);
-   status("Erreur avec "+file.name+" : "+error.message);
-  }
- }
-
- current=Math.max(0,documents.length-1);
-
- updateUI();
- await loadAnswer();
- await renderDocument();
-
- status("Importation terminée.");
-}async function restoreDocuments(){
- const records=await getAll("documents");
- const answerRecords=await getAll("answers");
-
- const answerMap=Object.fromEntries(
-  answerRecords.map(a=>[a.id,a.value])
+ const done=docs.reduce((n,d)=>
+  n+Object.keys(d.answers||{}).filter(k=>
+   (d.answers[k]||"").trim()
+  ).length,0
  );
 
- documents=[];
+ const pct=total?Math.min(100,Math.round(done/total*100)):0;
 
- for(const record of records){
-  try{
-   const doc={
-    ...record,
-    answer:answerMap["answer_"+record.id]||"",
-    marks:record.marks||{}
-   };
+ $("progressDetails").textContent=
+  done+" page(s) avec réponse sur "+total+" pages ("+pct+" %)";
 
-   const ext=doc.name.split(".").pop().toLowerCase();
-
-   if(ext==="pdf"){
-    const task=pdfjsLib.getDocument({
-     data:new Uint8Array(await doc.blob.arrayBuffer())
-    });
-
-    doc.pdf=await task.promise;
-
-   }else if(ext==="docx"){
-    doc.html=(await mammoth.convertToHtml({
-     arrayBuffer:await doc.blob.arrayBuffer()
-    })).value;
-
-   }else if(ext==="txt"||ext==="csv"){
-    doc.text=await doc.blob.text();
-
-   }else if(ext==="xlsx"||ext==="xls"){
-    const wb=XLSX.read(
-     await doc.blob.arrayBuffer(),
-     {type:"array"}
-    );
-
-    doc.sheets=wb.SheetNames.map(name=>({
-     name,
-     html:XLSX.utils.sheet_to_html(wb.Sheets[name])
-    }));
-
-   }else if(["jpg","jpeg","png","webp"].includes(ext)){
-    doc.imageURL=URL.createObjectURL(doc.blob);
-
-   }else{
-    doc.text="Convertis ce PowerPoint en PDF pour lire ses diapositives.";
-   }
-
-   documents.push(doc);
-
-  }catch(e){
-   console.error("Restauration impossible",record.name,e);
-  }
- }
-
- updateUI();
- await loadAnswer();
- await renderDocument();
-}
-
-function renderMarks(doc){
- const canvas=$("markCanvas");
- const pdfCanvas=$("pdfCanvas");
-
- if(!doc||doc.type!=="PDF"){
-  canvas.hidden=true;
-  return;
- }
-
- canvas.hidden=false;
- canvas.width=pdfCanvas.width;
- canvas.height=pdfCanvas.height;
-
- const c=canvas.getContext("2d");
- c.clearRect(0,0,canvas.width,canvas.height);
-
- (doc.marks?.["1"]||[]).forEach(mark=>{
-  c.fillStyle=mark.color;
-  c.fillRect(
-   mark.x*canvas.width,
-   mark.y*canvas.height,
-   mark.w*canvas.width,
-   mark.h*canvas.height
-  );
- });
-}
-
-async function renderDocument(){
- const doc=currentDoc();
- const area=$("pageArea");
-
- $("pdfWrap").hidden=true;
- $("textViewer").hidden=true;
- $("imageViewer").hidden=true;
-
- if(!doc){
-  status("Importe un document pour commencer.");
-  return;
- }
-
- if(doc.type==="PDF"){
-  $("pdfWrap").hidden=false;
-
-  try{
-   const page=await doc.pdf.getPage(1);
-   const base=page.getViewport({scale:1});
-
-   const scale=Math.min(
-    2,
-    Math.max(.5,(area.clientWidth-35)/base.width)
-   )*zoom;
-
-   const viewport=page.getViewport({scale});
-   const canvas=$("pdfCanvas");
-   const ctx=canvas.getContext("2d");
-
-   canvas.width=viewport.width;
-   canvas.height=viewport.height;
-
-   $("markCanvas").width=canvas.width;
-   $("markCanvas").height=canvas.height;
-
-   if(renderTask){
-    try{renderTask.cancel()}catch(e){}
-   }
-
-   renderTask=page.render({
-    canvasContext:ctx,
-    viewport
-   });
-
-   await renderTask.promise;
-   renderMarks(doc);
-
-  }catch(e){
-   status("Erreur PDF : "+e.message);
-  }
-
- }else if(doc.type==="Image"){
-  $("imageViewer").hidden=false;
-  $("imageViewer").src=doc.imageURL;
-
- }else{
-  $("textViewer").hidden=false;
-
-  if(doc.type==="Word"){
-   $("textViewer").innerHTML=doc.html;
-
-  }else if(doc.type==="Excel"){
-   $("textViewer").innerHTML=(doc.sheets||[])
-    .map(s=>"<h3>"+escapeHTML(s.name)+"</h3>"+s.html)
-    .join("");
-
-  }else{
-   $("textViewer").textContent=doc.text||"Aucun contenu à afficher.";
-  }
- }
+ $("progressByDoc").innerHTML=docs.map(d=>
+  `<div class="fileitem">
+   <strong>${escapeHTML(d.name)}</strong>
+   <span>${Object.keys(d.answers||{}).filter(k=>(d.answers[k]||"").trim()).length} / ${d.pageCount||1} pages</span>
+  </div>`
+ ).join("");
 }
 
 function escapeHTML(s){
@@ -709,305 +473,836 @@ function escapeHTML(s){
  }[c]));
 }
 
-function changeTool(tool){
- activeTool=tool;
+function updateProgress(){
+ const d=current();
+ const total=d?.pageCount||0;
 
- $("highlightBtn").classList.toggle(
-  "secondary",
-  tool!=="highlight"
- );
+ const done=d?
+  Object.keys(d.answers||{}).filter(k=>(d.answers[k]||"").trim()).length:
+  0;
 
- $("eraseBtn").classList.toggle(
-  "secondary",
-  tool!=="erase"
- );
+ const pct=total?Math.min(100,Math.round(done/total*100)):0;
 
- status(
-  tool==="highlight"?
-  "Surlignage activé : glisse sur le PDF.":
-  "Gomme activée : glisse sur les annotations."
- );
+ $("progressText").textContent=`${done} / ${total} pages complétées`;
+ $("progressFill").style.width=pct+"%";
+ $("progressFill2").style.width=pct+"%";
+ $("progressPercent").textContent=pct+" %";
+
+ $("pageMeta").textContent=`Page ${pdfDoc?pageNum:0} / ${total}`;
+ $("pageCount").textContent=`${pdfDoc?pageNum:0} / ${total}`;
+ $("pageBottom").textContent=`Page ${pdfDoc?pageNum:0} / ${total}`;
 }
 
-function pointerPosition(event){
- const rect=$("markCanvas").getBoundingClientRect();
+async function addFiles(files){
+ for(const file of files){
+  try{
+   const ext=file.name.split(".").pop().toLowerCase();
+
+   if(!["pdf","txt","docx","xlsx","pptx","png","jpg","jpeg"].includes(ext)){
+    alert("Format non pris en charge : "+file.name);
+    continue;
+   }
+
+   const d={
+    id:id(),
+    name:file.name,
+    type:ext,
+    blob:file,
+    addedAt:Date.now(),
+    answers:{},
+    marks:{},
+    pageCount:1,
+    subject:"Autres"
+   };
+
+   if(ext==="pdf"){
+    const data=await readFile(file);
+    const task=pdfjsLib.getDocument({data});
+    const pdf=await task.promise;
+    d.pageCount=pdf.numPages;
+
+   }else if(ext==="txt"){
+    d.text=new TextDecoder().decode(await readFile(file));
+
+   }else if(ext==="docx"){
+    const buf=await readFile(file);
+    const result=await mammoth.extractRawText({arrayBuffer:buf});
+    d.text=result.value;
+
+   }else if(ext==="xlsx"){
+    const wb=XLSX.read(await readFile(file),{type:"array"});
+    d.text=wb.SheetNames.map(n=>
+     n+"\n"+XLSX.utils.sheet_to_csv(wb.Sheets[n])
+    ).join("\n\n");
+
+   }else if(ext==="pptx"){
+    d.text="Fichier PowerPoint importé. L'affichage direct des diapositives n'est pas activé dans cette version.";
+   }
+
+   await saveDoc(d);
+
+  }catch(e){
+   console.error(e);
+   alert("Impossible d'importer "+file.name+": "+e.message);
+  }
+ }
+
+ await refreshDocs();
+
+ if(docs.length){
+  openDoc(docs[docs.length-1].id);
+ }
+}
+
+async function openDoc(docId){
+ const d=docs.find(x=>x.id===docId);
+ if(!d)return;
+
+ currentId=docId;
+ pageNum=1;
+
+ $("currentDoc").textContent="📄 "+d.name;
+ $("emptyMsg").hidden=true;
+ $("canvasHolder").hidden=true;
+ $("answerText").value=d.answers?.[1]||"";
+ $("charCount").textContent=$("answerText").value.length+" caractère(s)";
+
+ status("● Document ouvert");
+
+ if(d.type==="pdf"){
+  try{
+   pdfDoc=await pdfjsLib.getDocument({
+    data:await readFile(d.blob)
+   }).promise;
+
+   $("canvasHolder").hidden=false;
+   await renderPDFPage();
+
+  }catch(e){
+   alert("Erreur de lecture du PDF : "+e.message);
+  }
+
+ }else{
+  pdfDoc=null;
+  showTextDocument(d);
+ }
+
+ updateProgress();
+ showPage("home");
+}
+
+function showTextDocument(d){
+ $("emptyMsg").hidden=false;
+
+ $("emptyMsg").innerHTML=
+  "<h3>"+escapeHTML(d.name)+"</h3>"+
+  "<pre style='white-space:pre-wrap;text-align:left;max-height:55vh;overflow:auto'>"+
+  escapeHTML(d.text||"Ce format est importé, mais son aperçu n'est pas disponible.")+
+  "</pre>";
+
+ $("canvasHolder").hidden=true;
+}
+ </script>
+ 
+async function renderPDFPage(){
+ if(!pdfDoc)return;
+
+ const page=await pdfDoc.getPage(pageNum);
+ const viewport=page.getViewport({scale});
+
+ pdfCanvas.width=viewport.width;
+ pdfCanvas.height=viewport.height;
+
+ markCanvas.width=viewport.width;
+ markCanvas.height=viewport.height;
+
+ await page.render({
+  canvasContext:pdfCtx,
+  viewport
+ }).promise;
+
+ drawMarks();
+
+ $("answerText").value=current()?.answers?.[pageNum]||"";
+ $("charCount").textContent=$("answerText").value.length+" caractère(s)";
+
+ $("prevPage").disabled=$("prevBottom").disabled=pageNum<=1;
+ $("nextPage").disabled=$("nextBottom").disabled=pageNum>=pdfDoc.numPages;
+
+ updateProgress();
+}
+
+function drawMarks(){
+ markCtx.clearRect(0,0,markCanvas.width,markCanvas.height);
+
+ const d=current();
+ const marks=d?.marks?.[pageNum]||[];
+
+ marks.forEach(m=>{
+  markCtx.fillStyle=m.color;
+  markCtx.globalAlpha=.38;
+
+  markCtx.fillRect(
+   m.x*markCanvas.width,
+   m.y*markCanvas.height,
+   m.w*markCanvas.width,
+   m.h*markCanvas.height
+  );
+ });
+
+ markCtx.globalAlpha=1;
+}
+
+async function changePage(n){
+ if(!pdfDoc)return;
+
+ pageNum=Math.max(1,Math.min(pdfDoc.numPages,n));
+
+ await renderPDFPage();
+}
+
+function setZoom(v){
+ scale=Math.max(.6,Math.min(2.5,scale+v));
+ renderPDFPage();
+}
+
+async function saveAnswer(){
+ const d=current();
+ if(!d)return;
+
+ d.answers=d.answers||{};
+ d.answers[pageNum]=$("answerText").value;
+
+ await saveDoc(d);
+ await refreshDocs();
+
+ $("answerStatus").textContent="✓ Réponse enregistrée automatiquement";
+ status("✓ Sauvegardé");
+}
+
+let saveTimer;
+
+$("answerText").addEventListener("input",()=>{
+ $("charCount").textContent=$("answerText").value.length+" caractère(s)";
+ $("answerStatus").textContent="Enregistrement…";
+
+ clearTimeout(saveTimer);
+ saveTimer=setTimeout(saveAnswer,450);
+});
+
+// SURLIGNAGE
+
+function pointerPos(e){
+ const r=markCanvas.getBoundingClientRect();
 
  return {
-  x:(event.clientX-rect.left)/rect.width,
-  y:(event.clientY-rect.top)/rect.height
+  x:(e.clientX-r.left)/r.width,
+  y:(e.clientY-r.top)/r.height
  };
 }
 
-$("markCanvas").addEventListener("pointerdown",e=>{
- const doc=currentDoc();
+let startPoint=null;
+let tempMark=null;
 
- if(!doc||doc.type!=="PDF")return;
+markCanvas.addEventListener("pointerdown",e=>{
+ if(!highlightMode||!current())return;
 
  drawing=true;
- startPoint=pointerPosition(e);
+ startPoint=pointerPos(e);
+ tempMark={...startPoint,w:0,h:0};
 
- $("markCanvas").setPointerCapture(e.pointerId);
+ markCanvas.setPointerCapture(e.pointerId);
 });
 
-$("markCanvas").addEventListener("pointerup",async e=>{
- if(!drawing||!startPoint)return;
+markCanvas.addEventListener("pointermove",e=>{
+ if(!drawing)return;
+
+ const p=pointerPos(e);
+
+ tempMark.w=p.x-startPoint.x;
+ tempMark.h=p.y-startPoint.y;
+
+ drawMarks();
+
+ markCtx.fillStyle=$("highlightColor").value;
+ markCtx.globalAlpha=.4;
+
+ markCtx.fillRect(
+  tempMark.x*markCanvas.width,
+  tempMark.y*markCanvas.height,
+  tempMark.w*markCanvas.width,
+  tempMark.h*markCanvas.height
+ );
+
+ markCtx.globalAlpha=1;
+});
+
+markCanvas.addEventListener("pointerup",async()=>{
+ if(!drawing)return;
 
  drawing=false;
 
- const doc=currentDoc();
- const end=pointerPosition(e);
+ const d=current();
 
- const x=Math.min(startPoint.x,end.x);
- const y=Math.min(startPoint.y,end.y);
+ if(d&&tempMark&&Math.abs(tempMark.w)>.002&&Math.abs(tempMark.h)>.002){
 
- const w=Math.max(.006,Math.abs(end.x-startPoint.x));
- const h=Math.max(.012,Math.abs(end.y-startPoint.y));
+  if(tempMark.w<0){
+   tempMark.x+=tempMark.w;
+   tempMark.w=-tempMark.w;
+  }
 
- doc.marks=doc.marks||{};
- doc.marks["1"]=doc.marks["1"]||[];
+  if(tempMark.h<0){
+   tempMark.y+=tempMark.h;
+   tempMark.h=-tempMark.h;
+  }
 
- if(activeTool==="highlight"){
-  doc.marks["1"].push({
-   x,y,w,h,
-   color:"rgba(255,224,45,.38)"
+  d.marks=d.marks||{};
+  d.marks[pageNum]=d.marks[pageNum]||[];
+
+  d.marks[pageNum].push({
+   ...tempMark,
+   color:$("highlightColor").value
   });
 
- }else{
-  doc.marks["1"]=doc.marks["1"].filter(m=>
-   !(x<m.x+m.w&&x+w>m.x&&y<m.y+m.h&&y+h>m.y)
-  );
+  await saveDoc(d);
  }
 
- startPoint=null;
-
- renderMarks(doc);
- await saveDoc(doc);
+ tempMark=null;
+ drawMarks();
 });
 
-$("markCanvas").addEventListener("pointercancel",()=>{
- drawing=false;
- startPoint=null;
-});
+// SUPPRESSION
 
-$("highlightBtn").onclick=()=>changeTool("highlight");
-$("eraseBtn").onclick=()=>changeTool("erase");
+async function deleteDoc(docId){
+ const d=docs.find(x=>x.id===docId);
+ if(!d)return;
 
-$("clearMarks").onclick=async()=>{
- const doc=currentDoc();
+ if(!confirm("Supprimer définitivement « "+d.name+" » de cet appareil ?"))return;
 
- if(!doc)return;
+ await tx("readwrite",s=>s.delete(docId));
 
- doc.marks={};
+ if(currentId===docId){
+  currentId=null;
+  pdfDoc=null;
 
- await saveDoc(doc);
- renderMarks(doc);
+  $("currentDoc").textContent="📄 Aucun document ouvert";
+  $("canvasHolder").hidden=true;
+  $("emptyMsg").hidden=false;
+  $("emptyMsg").textContent="Importe un PDF pour commencer.";
+  $("answerText").value="";
+ }
 
- status("Annotations effacées.");
-};
-
-$("deleteCurrent").onclick=()=>{
- if(currentDoc())deleteDoc(current);
-};
-
-$("fileInput").onchange=e=>{
- importFiles(e.target.files,false);
- e.target.value="";
-};
-
-$("addInput").onchange=e=>{
- importFiles(e.target.files,true);
- e.target.value="";
-};
-
-$("answer").addEventListener("input",scheduleAnswer);
-
-$("prev").onclick=()=>{
- selectDoc(Math.max(0,current-1));
-};
-
-$("next").onclick=()=>{
- selectDoc(Math.min(documents.length-1,current+1));
-};
-
-$("zoomIn").onclick=()=>{
- zoom=Math.min(2.5,zoom+.15);
- renderDocument();
-};
-
-$("zoomOut").onclick=()=>{
- zoom=Math.max(.5,zoom-.15);
- renderDocument();
-};
-
-$("downloadBtn").onclick=()=>{
- const doc=currentDoc();
-
- if(!doc)return;
-
- const url=URL.createObjectURL(doc.blob);
- const a=document.createElement("a");
-
- a.href=url;
- a.download=doc.name;
- a.click();
-
- setTimeout(()=>URL.revokeObjectURL(url),2000);
-};
-
-$("exportAnswers").onclick=()=>{
- const content=documents.map(d=>
-  "DOCUMENT : "+d.name+"\n\n"+(d.answer||"")
- ).join("\n\n---------------------\n\n");
-
- const blob=new Blob([content],{
-  type:"text/plain;charset=utf-8"
- });
-
- const url=URL.createObjectURL(blob);
- const a=document.createElement("a");
-
- a.href=url;
- a.download="mes-reponses-cahier.txt";
- a.click();
-
- URL.revokeObjectURL(url);
-};
-
-function blobBase64(blob){
- return new Promise((resolve,reject)=>{
-  const reader=new FileReader();
-
-  reader.onload=()=>{
-   resolve(reader.result.split(",")[1]);
-  };
-
-  reader.onerror=()=>reject(reader.error);
-  reader.readAsDataURL(blob);
- });
+ await refreshDocs();
 }
 
-$("backupBtn").onclick=async()=>{
- await saveAnswer().catch(()=>{});
+// EXPORT DES RÉPONSES
 
- const docs=[];
+function exportTxt(){
+ const d=current();
 
- for(const d of documents){
-  docs.push({
-   id:d.id,
-   name:d.name,
-   type:d.type,
-   blob:await blobBase64(d.blob),
-   answer:d.answer||"",
-   marks:d.marks||{}
+ if(!d){
+  alert("Ouvre d'abord un document.");
+  return;
+ }
+
+ const lines=["Réponses — "+d.name,""];
+
+ Object.keys(d.answers||{}).sort((a,b)=>a-b).forEach(p=>{
+  lines.push("Page "+p+":\n"+d.answers[p]+"\n");
+ });
+
+ download(
+  new Blob([lines.join("\n")],{type:"text/plain;charset=utf-8"}),
+  d.name.replace(/\.[^.]+$/,"")+"_reponses.txt"
+ );
+}
+
+// TÉLÉCHARGEMENT
+
+function download(blob,name){
+ const a=document.createElement("a");
+ const url=URL.createObjectURL(blob);
+
+ a.href=url;
+ a.download=name;
+ a.click();
+
+ setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+
+// SAUVEGARDE COMPLÈTE
+
+async function backup(){
+ const all=await getAll();
+ const out=[];
+
+ for(const d of all){
+  out.push({
+   ...d,
+   blobData:d.blob?
+    Array.from(new Uint8Array(await readFile(d.blob))):
+    null,
+   blob:undefined
   });
  }
 
- const blob=new Blob([
-  JSON.stringify({
-   format:"cahier-numerique",
-   version:2,
-   documents:docs
-  })
- ],{type:"application/json"});
+ download(
+  new Blob([JSON.stringify(out)],{type:"application/json"}),
+  "sauvegarde-cahier-numerique.json"
+ );
+}
 
- const url=URL.createObjectURL(blob);
- const a=document.createElement("a");
+// RESTAURATION
 
- a.href=url;
- a.download="sauvegarde-cahier.json";
- a.click();
-
- URL.revokeObjectURL(url);
- status("Sauvegarde créée.");
-};
-
-$("restoreInput").onchange=async e=>{
- const file=e.target.files[0];
-
- if(!file)return;
-
+async function restore(file){
  try{
-  const backup=JSON.parse(await file.text());
+  const arr=JSON.parse(await file.text());
 
-  if(backup.format!=="cahier-numerique"){
-   throw new Error("Sauvegarde non reconnue.");
-  }
+  for(const x of arr){
+   const bytes=x.blobData?
+    new Uint8Array(x.blobData):
+    null;
 
-  if(!confirm("Remplacer les documents actuels par cette sauvegarde ?")){
-   return;
-  }
-
-  await clear("documents");
-  await clear("answers");
-
-  documents=[];
-
-  for(const item of backup.documents){
-   const raw=atob(item.blob);
-   const bytes=new Uint8Array(raw.length);
-
-   for(let i=0;i<raw.length;i++){
-    bytes[i]=raw.charCodeAt(i);
-   }
-
-   const blob=new Blob([bytes]);
-
-   const doc={
-    id:item.id,
-    name:item.name,
-    type:item.type,
-    blob,
-    answer:item.answer,
-    marks:item.marks||{}
+   const d={
+    ...x,
+    blob:bytes?new Blob([bytes]):null
    };
 
-   await put("documents",{
-    id:doc.id,
-    name:doc.name,
-    type:doc.type,
-    blob:doc.blob,
-    marks:doc.marks
-   });
+   delete d.blobData;
 
-   await put("answers",{
-    id:answerId(doc),
-    value:doc.answer
-   });
+   await saveDoc(d);
   }
 
-  await restoreDocuments();
-  status("Sauvegarde restaurée.");
+  await refreshDocs();
+  alert("Sauvegarde restaurée !");
 
- }catch(err){
-  status("Erreur : "+err.message);
-
- }finally{
-  e.target.value="";
+ }catch(e){
+  alert("Sauvegarde invalide : "+e.message);
  }
+}
+
+// BRANCHEMENT DES BOUTONS
+
+$("importBtn").onclick=()=>$("fileInput").click();
+$("quickImport").onclick=()=>$("fileInput").click();
+
+$("fileInput").onchange=e=>addFiles(e.target.files);
+
+$("prevPage").onclick=$("prevBottom").onclick=()=>changePage(pageNum-1);
+$("nextPage").onclick=$("nextBottom").onclick=()=>changePage(pageNum+1);
+
+$("zoomIn").onclick=()=>setZoom(.15);
+$("zoomOut").onclick=()=>setZoom(-.15);
+
+$("fitPage").onclick=()=>{
+ scale=1;
+ renderPDFPage();
 };
 
-window.addEventListener("resize",()=>{
- if(currentDoc()?.type==="PDF"){
-  renderDocument();
- }
-});
+$("highlightBtn").onclick=()=>{
+ highlightMode=!highlightMode;
 
-window.addEventListener("beforeunload",()=>{
- if(currentDoc()){
-  saveAnswer().catch(()=>{});
- }
-});
+ $("highlightBtn").classList.toggle("selected",highlightMode);
+ $("highlightBtn").textContent=highlightMode?"🖍 Activé":"🖍";
+};
+
+$("clearMarks").onclick=async()=>{
+ const d=current();
+ if(!d)return;
+
+ if(!confirm("Effacer tous les surlignages de cette page ?"))return;
+
+ d.marks[pageNum]=[];
+
+ await saveDoc(d);
+ drawMarks();
+};
+
+$("saveAnswer").onclick=saveAnswer;
+$("exportTxt").onclick=exportTxt;
+
+$("deleteCurrent").onclick=()=>{
+ if(current())deleteDoc(currentId);
+};
+
+$("backupBtn").onclick=$("backupBtn2").onclick=backup;
+
+$("restoreBtn").onclick=$("restoreBtn2").onclick=()=>{
+ $("restoreInput").click();
+};
+
+$("restoreInput").onchange=e=>{
+ if(e.target.files[0])restore(e.target.files[0]);
+};
+
+// INITIALISATION
 
 (async()=>{
  try{
-  db=await openDB();
-  await restoreDocuments();
-  status("Cahier numérique prêt.");
+  db=await requestDB();
+
+  await refreshDocs();
+
+  const defaultDoc=docs.find(d=>d.name==="document.pdf");
+
+  if(defaultDoc){
+   await openDoc(defaultDoc.id);
+  }
 
  }catch(e){
-  status("Erreur de mémoire : "+e.message);
+  alert("Le stockage local n'a pas pu démarrer : "+e.message);
  }
 })();
+
+})();
 </script>
-</body>
-</html>
+async function renderPDFPage(){
+ if(!pdfDoc)return;
+
+ const page=await pdfDoc.getPage(pageNum);
+ const viewport=page.getViewport({scale});
+
+ pdfCanvas.width=viewport.width;
+ pdfCanvas.height=viewport.height;
+
+ markCanvas.width=viewport.width;
+ markCanvas.height=viewport.height;
+
+ await page.render({
+  canvasContext:pdfCtx,
+  viewport
+ }).promise;
+
+ drawMarks();
+
+ $("answerText").value=current()?.answers?.[pageNum]||"";
+ $("charCount").textContent=$("answerText").value.length+" caractère(s)";
+
+ $("prevPage").disabled=$("prevBottom").disabled=pageNum<=1;
+ $("nextPage").disabled=$("nextBottom").disabled=pageNum>=pdfDoc.numPages;
+
+ updateProgress();
+}
+
+function drawMarks(){
+ markCtx.clearRect(0,0,markCanvas.width,markCanvas.height);
+
+ const d=current();
+ const marks=d?.marks?.[pageNum]||[];
+
+ marks.forEach(m=>{
+  markCtx.fillStyle=m.color;
+  markCtx.globalAlpha=.38;
+
+  markCtx.fillRect(
+   m.x*markCanvas.width,
+   m.y*markCanvas.height,
+   m.w*markCanvas.width,
+   m.h*markCanvas.height
+  );
+ });
+
+ markCtx.globalAlpha=1;
+}
+
+async function changePage(n){
+ if(!pdfDoc)return;
+
+ pageNum=Math.max(1,Math.min(pdfDoc.numPages,n));
+
+ await renderPDFPage();
+}
+
+function setZoom(v){
+ scale=Math.max(.6,Math.min(2.5,scale+v));
+ renderPDFPage();
+}
+
+async function saveAnswer(){
+ const d=current();
+ if(!d)return;
+
+ d.answers=d.answers||{};
+ d.answers[pageNum]=$("answerText").value;
+
+ await saveDoc(d);
+ await refreshDocs();
+
+ $("answerStatus").textContent="✓ Réponse enregistrée automatiquement";
+ status("✓ Sauvegardé");
+}
+
+let saveTimer;
+
+$("answerText").addEventListener("input",()=>{
+ $("charCount").textContent=$("answerText").value.length+" caractère(s)";
+ $("answerStatus").textContent="Enregistrement…";
+
+ clearTimeout(saveTimer);
+ saveTimer=setTimeout(saveAnswer,450);
+});
+
+// SURLIGNAGE
+
+function pointerPos(e){
+ const r=markCanvas.getBoundingClientRect();
+
+ return {
+  x:(e.clientX-r.left)/r.width,
+  y:(e.clientY-r.top)/r.height
+ };
+}
+
+let startPoint=null;
+let tempMark=null;
+
+markCanvas.addEventListener("pointerdown",e=>{
+ if(!highlightMode||!current())return;
+
+ drawing=true;
+ startPoint=pointerPos(e);
+ tempMark={...startPoint,w:0,h:0};
+
+ markCanvas.setPointerCapture(e.pointerId);
+});
+
+markCanvas.addEventListener("pointermove",e=>{
+ if(!drawing)return;
+
+ const p=pointerPos(e);
+
+ tempMark.w=p.x-startPoint.x;
+ tempMark.h=p.y-startPoint.y;
+
+ drawMarks();
+
+ markCtx.fillStyle=$("highlightColor").value;
+ markCtx.globalAlpha=.4;
+
+ markCtx.fillRect(
+  tempMark.x*markCanvas.width,
+  tempMark.y*markCanvas.height,
+  tempMark.w*markCanvas.width,
+  tempMark.h*markCanvas.height
+ );
+
+ markCtx.globalAlpha=1;
+});
+
+markCanvas.addEventListener("pointerup",async()=>{
+ if(!drawing)return;
+
+ drawing=false;
+
+ const d=current();
+
+ if(d&&tempMark&&Math.abs(tempMark.w)>.002&&Math.abs(tempMark.h)>.002){
+
+  if(tempMark.w<0){
+   tempMark.x+=tempMark.w;
+   tempMark.w=-tempMark.w;
+  }
+
+  if(tempMark.h<0){
+   tempMark.y+=tempMark.h;
+   tempMark.h=-tempMark.h;
+  }
+
+  d.marks=d.marks||{};
+  d.marks[pageNum]=d.marks[pageNum]||[];
+
+  d.marks[pageNum].push({
+   ...tempMark,
+   color:$("highlightColor").value
+  });
+
+  await saveDoc(d);
+ }
+
+ tempMark=null;
+ drawMarks();
+});
+
+// SUPPRESSION
+
+async function deleteDoc(docId){
+ const d=docs.find(x=>x.id===docId);
+ if(!d)return;
+
+ if(!confirm("Supprimer définitivement « "+d.name+" » de cet appareil ?"))return;
+
+ await tx("readwrite",s=>s.delete(docId));
+
+ if(currentId===docId){
+  currentId=null;
+  pdfDoc=null;
+
+  $("currentDoc").textContent="📄 Aucun document ouvert";
+  $("canvasHolder").hidden=true;
+  $("emptyMsg").hidden=false;
+  $("emptyMsg").textContent="Importe un PDF pour commencer.";
+  $("answerText").value="";
+ }
+
+ await refreshDocs();
+}
+
+// EXPORT DES RÉPONSES
+
+function exportTxt(){
+ const d=current();
+
+ if(!d){
+  alert("Ouvre d'abord un document.");
+  return;
+ }
+
+ const lines=["Réponses — "+d.name,""];
+
+ Object.keys(d.answers||{}).sort((a,b)=>a-b).forEach(p=>{
+  lines.push("Page "+p+":\n"+d.answers[p]+"\n");
+ });
+
+ download(
+  new Blob([lines.join("\n")],{type:"text/plain;charset=utf-8"}),
+  d.name.replace(/\.[^.]+$/,"")+"_reponses.txt"
+ );
+}
+
+// TÉLÉCHARGEMENT
+
+function download(blob,name){
+ const a=document.createElement("a");
+ const url=URL.createObjectURL(blob);
+
+ a.href=url;
+ a.download=name;
+ a.click();
+
+ setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+
+// SAUVEGARDE COMPLÈTE
+
+async function backup(){
+ const all=await getAll();
+ const out=[];
+
+ for(const d of all){
+  out.push({
+   ...d,
+   blobData:d.blob?
+    Array.from(new Uint8Array(await readFile(d.blob))):
+    null,
+   blob:undefined
+  });
+ }
+
+ download(
+  new Blob([JSON.stringify(out)],{type:"application/json"}),
+  "sauvegarde-cahier-numerique.json"
+ );
+}
+
+// RESTAURATION
+
+async function restore(file){
+ try{
+  const arr=JSON.parse(await file.text());
+
+  for(const x of arr){
+   const bytes=x.blobData?
+    new Uint8Array(x.blobData):
+    null;
+
+   const d={
+    ...x,
+    blob:bytes?new Blob([bytes]):null
+   };
+
+   delete d.blobData;
+
+   await saveDoc(d);
+  }
+
+  await refreshDocs();
+  alert("Sauvegarde restaurée !");
+
+ }catch(e){
+  alert("Sauvegarde invalide : "+e.message);
+ }
+}
+
+// BRANCHEMENT DES BOUTONS
+
+$("importBtn").onclick=()=>$("fileInput").click();
+$("quickImport").onclick=()=>$("fileInput").click();
+
+$("fileInput").onchange=e=>addFiles(e.target.files);
+
+$("prevPage").onclick=$("prevBottom").onclick=()=>changePage(pageNum-1);
+$("nextPage").onclick=$("nextBottom").onclick=()=>changePage(pageNum+1);
+
+$("zoomIn").onclick=()=>setZoom(.15);
+$("zoomOut").onclick=()=>setZoom(-.15);
+
+$("fitPage").onclick=()=>{
+ scale=1;
+ renderPDFPage();
+};
+
+$("highlightBtn").onclick=()=>{
+ highlightMode=!highlightMode;
+
+ $("highlightBtn").classList.toggle("selected",highlightMode);
+ $("highlightBtn").textContent=highlightMode?"🖍 Activé":"🖍";
+};
+
+$("clearMarks").onclick=async()=>{
+ const d=current();
+ if(!d)return;
+
+ if(!confirm("Effacer tous les surlignages de cette page ?"))return;
+
+ d.marks[pageNum]=[];
+
+ await saveDoc(d);
+ drawMarks();
+};
+
+$("saveAnswer").onclick=saveAnswer;
+$("exportTxt").onclick=exportTxt;
+
+$("deleteCurrent").onclick=()=>{
+ if(current())deleteDoc(currentId);
+};
+
+$("backupBtn").onclick=$("backupBtn2").onclick=backup;
+
+$("restoreBtn").onclick=$("restoreBtn2").onclick=()=>{
+ $("restoreInput").click();
+};
+
+$("restoreInput").onchange=e=>{
+ if(e.target.files[0])restore(e.target.files[0]);
+};
+
+// INITIALISATION
+
+(async()=>{
+ try{
+  db=await requestDB();
+
+  await refreshDocs();
+
+  const defaultDoc=docs.find(d=>d.name==="document.pdf");
+
+  if(defaultDoc){
+   await openDoc(defaultDoc.id);
+  }
+
+ }catch(e){
+  alert("Le stockage local n'a pas pu démarrer : "+e.message);
+ }
+})(
+                                                   
